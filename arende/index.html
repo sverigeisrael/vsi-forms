@@ -80,6 +80,9 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/pako@2/dist/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="../config.js"></script>
 <script src="../secure-forms.js"></script>
 <script>
 (async function () {
@@ -90,13 +93,42 @@
     const a = new Date(String(fran || '').slice(0, 10)), b = till ? new Date(String(till).slice(0, 10)) : new Date();
     return isNaN(a) ? '' : Math.max(0, Math.round((new Date(b.toDateString()) - new Date(a.toDateString())) / 86400000));
   };
+  // Två sorters länkar: #d= (länkläge – ärendet ligger komprimerat i länken, svaret går
+  // via EmailJS till VSI Admin) och #t= (serverläge – sverigeisrael.se/wp-json/vsi/v1/forms).
+  const länkdata = new URLSearchParams(location.hash.slice(1)).get('d');
+  const länkläge = !!länkdata;
   let data;
   try {
-    data = await VsiSecure.load('arende');
+    if (länkläge) {
+      if (!länkdata.startsWith('z')) throw new Error('Länken är ofullständig. Öppna den igen från mejlet.');
+      const b64 = länkdata.slice(1).replace(/-/g, '+').replace(/_/g, '/');
+      const bytes = Uint8Array.from(atob(b64 + '=='.slice(0, (4 - b64.length % 4) % 4)), c => c.charCodeAt(0));
+      data = JSON.parse(pako.inflate(bytes, { to: 'string' }));
+      if (!data || !/^\d{4}-\d{4}$/.test(data.nr || '') || !data.k) throw new Error('Länken är ofullständig. Öppna den igen från mejlet.');
+    } else {
+      data = await VsiSecure.load('arende');
+    }
   } catch (e) {
-    $('laddar').textContent = e.message || 'Länken kunde inte öppnas.';
+    $('laddar').textContent = (e && e.message && !/inflate|atob|JSON|incorrect/i.test(e.message)) ? e.message
+      : 'Länken kunde inte öppnas. Öppna den igen från mejlet.';
     $('laddar').className = 'fel';
     return;
+  }
+
+  async function sändTillVsi(payload) {
+    if (!länkläge) return VsiSecure.submit(payload);
+    // Länkläge: payload base64url-kodad mellan markörer – tål mejlets radbrytning och
+    // teckenkodning. VSI Admin kontrollerar koden (k) och vem som får svara/bocka av.
+    const bytes = new TextEncoder().encode(JSON.stringify({ nr: data.nr, k: data.k, ...payload }));
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+    const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+      subject: 'ÄRENDE-SVAR:' + data.nr,
+      body: '===VSI-ARENDE-START===\n' + b64.match(/.{1,76}/g).join('\n') + '\n===VSI-ARENDE-SLUT===',
+      from_name: data.namn || 'Ärendeformulär'
+    });
   }
   const a = data.arende || {};
   $('laddar').hidden = true;
@@ -139,7 +171,7 @@
     knappar.forEach(b => { b.disabled = true; });
     statusEl.className = 'info'; statusEl.textContent = 'Skickar…';
     try {
-      await VsiSecure.submit(payload);
+      await sändTillVsi(payload);
       statusEl.className = 'ok'; statusEl.textContent = klart;
       return true;
     } catch (e) {
@@ -180,7 +212,9 @@
     $('oversikt').append(tr);
   }
   if (data.ej_tilldelade) $('ej-tilldelade').textContent = 'Dessutom ' + data.ej_tilldelade + ' ej tilldelade mejl (ligger på ' + (data.jag_namn || 'Magnus') + ').';
-  $('uppdaterad').textContent = 'Senast uppdaterad ' + datum(data.uppdaterad) + '. Öppna länken i mejlet igen för att se det senaste.';
+  $('uppdaterad').textContent = länkläge
+    ? 'Uppgifterna gäller ' + datum(data.uppdaterad) + ', när mejlet skickades. Nyare läge får du med nästa påminnelse eller meddelande.'
+    : 'Senast uppdaterad ' + datum(data.uppdaterad) + '. Öppna länken i mejlet igen för att se det senaste.';
 })();
 </script>
 </body>
