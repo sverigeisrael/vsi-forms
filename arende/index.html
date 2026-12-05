@@ -21,7 +21,10 @@
     .medd.ut { border-color:#1f5fa8; background:#f4f8fd; } .medd.notering { border-color:#e0b050; background:#fffaf0; }
     .medd .vem { font-size:12px; color:#666; margin-bottom:4px; white-space:normal; }
     textarea { width:100%; box-sizing:border-box; font:inherit; font-size:14px; padding:9px; border:1px solid #c8d4e0; border-radius:6px; }
-    button { font:inherit; font-size:14px; font-weight:600; padding:9px 14px; border-radius:7px; cursor:pointer; border:1px solid transparent; }
+    button { font:inherit; font-size:15px; font-weight:600; padding:11px 16px; min-height:44px; border-radius:7px; cursor:pointer; border:1px solid transparent; }
+    input[type=checkbox] { width:22px; height:22px; accent-color:#1f5fa8; }
+    .bradska { background:#fff4e0; border:1px solid #f0c070; color:#7a4a00; border-radius:6px; padding:8px 12px; margin-top:10px; font-weight:600; }
+    .hjalp { float:right; font-size:14px; color:#1f5fa8; margin-left:12px; }
     .bla { background:#1f5fa8; color:#fff; } .vit { background:#fff; color:#1f5fa8; border-color:#a9c3e3; }
     button:disabled { opacity:.5; cursor:default; }
     .rad { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px; }
@@ -40,8 +43,10 @@
   <div id="laddar">Hämtar ärendet…</div>
   <div id="innehall" hidden>
     <div class="kort">
+      <a class="hjalp" href="manual/" target="_blank" rel="noopener">❔ Hjälp – så fungerar formuläret</a>
       <h1 id="rubrik"></h1>
       <div class="meta" id="meta"></div>
+      <div class="bradska" id="bradska" hidden></div>
       <div class="stangd" id="stangd" hidden>Ärendet är avslutat.</div>
     </div>
 
@@ -52,21 +57,21 @@
 
     <div class="kort" id="svar-kort" hidden>
       <h2>Svara avsändaren</h2>
-      <textarea id="svar" rows="12" maxlength="20000"></textarea>
+      <textarea id="svar" rows="12" maxlength="20000" aria-label="Svar till avsändaren"></textarea>
       <label class="rad" style="margin-top:8px;font-size:14px;"><input type="checkbox" id="bocka" checked> Bocka av ärendet när svaret har skickats</label>
       <div class="rad">
-        <button class="bla" id="skicka-svar" type="button">✉ Skicka svar</button>
-        <button class="vit" id="bocka-av" type="button">✔ Bocka av utan att svara</button>
+        <button class="bla" id="skicka-svar" type="button" aria-label="Skicka svar">✉ Skicka svar</button>
+        <button class="vit" id="bocka-av" type="button" aria-label="Bocka av utan att svara">✔ Bocka av utan att svara</button>
       </div>
       <div class="info">Svaret skickas till avsändaren av VSI Admin, oftast inom en halvtimme. Avsändarens nästa svar kommer tillbaka hit som ett nytt meddelande i ärendet.</div>
-      <div id="svar-status" class="info"></div>
+      <div id="svar-status" class="info" role="status" aria-live="polite"></div>
     </div>
 
     <div class="kort" id="kommentar-kort" hidden>
       <h2 id="kommentar-rubrik">Intern kommentar</h2>
-      <textarea id="kommentar" rows="3" maxlength="2000" placeholder="Syns bara för de tilldelade, inte för avsändaren."></textarea>
+      <textarea id="kommentar" rows="3" maxlength="2000" aria-label="Kommentar" placeholder="Syns bara för de tilldelade, inte för avsändaren."></textarea>
       <div class="rad"><button class="vit" id="skicka-kommentar" type="button">Spara kommentar</button></div>
-      <div id="kommentar-status" class="info"></div>
+      <div id="kommentar-status" class="info" role="status" aria-live="polite"></div>
     </div>
 
     <div class="kort">
@@ -140,9 +145,15 @@
   const meta = $('meta');
   [['Från', (a.avs_namn || '') + ' <' + (a.avs_epost || '') + '>'], ['Inkom', datum(a.inkom) + ' till ' + (a.adress || '')],
    ['Ägare', a.agare], ['Biträder', (a.bitradare || []).join(', ') || '–'],
-   ['Tilldelat', datum(a.tilldelad) + ' · ' + dagar(a.tilldelad) + ' dagar sedan'], ['Status', a.status_text]]
+   ['Tilldelat', datum(a.tilldelad) + ' · ' + dagar(a.tilldelad) + ' dagar sedan'], ['Status', a.status_text],
+   ...(a.paminnelse_dagar ? [['Påminnelser', a.paminnelse_dagar === 1 ? 'varje dag tills ärendet är avbockat'
+     : 'var ' + (a.paminnelse_dagar === 3 ? 'tredje' : a.paminnelse_dagar + ':e') + ' dag tills ärendet är avbockat']] : [])]
     .forEach(([k, v]) => { const d = el('div'); d.append(el('b', k + ': ')); d.append(String(v || '')); meta.append(d); });
   if (data.stangd) $('stangd').hidden = false;
+  else if (a.bradskande) {
+    $('bradska').textContent = '⚡ Brådskande' + (a.bradskande_skal ? ' (' + a.bradskande_skal + ')' : '') + ' – svaret behövs snart.';
+    $('bradska').hidden = false;
+  }
 
   for (const m of a.meddelanden || []) {
     const box = el('div', null, 'medd ' + (m.typ || 'in'));
@@ -205,7 +216,7 @@
     const tr = el('tr', null, r.egen ? 'egen' : '');
     const d = dagar(r.tilldelad, r.hanterat_tid || null);
     const klar = r.status === 'besvarad' || r.status === 'hanterad';
-    tr.append(el('td', r.nr), el('td', r.amne), el('td', r.agare), el('td', (r.bitradare || []).join(', ')),
+    tr.append(el('td', (r.bradskande && !klar ? '⚡ ' : '') + r.nr), el('td', r.amne), el('td', r.agare), el('td', (r.bitradare || []).join(', ')),
       el('td', datum(r.tilldelad).slice(0, 10)),
       el('td', d === '' ? '' : (klar ? 'klart efter ' + d : d), 'dagar' + (!klar && d >= 7 ? ' gammal' : '')),
       el('td', r.status_text + (r.egen ? ' · ditt' : '')));
