@@ -52,6 +52,12 @@ body.vsi-form-page { font-family: system-ui, -apple-system, "Segoe UI", sans-ser
 .vfg-foot { position: sticky; bottom: 0; padding: 14px 22px; border-top: 1px solid #d4e0ea; background: white; }
 .vsi-form-page .vfg-done { background: #073f79; color: white; }
 .vfg-status { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.vsi-form-page .vfg-access-card { max-width: 680px; margin: 40px auto; padding: 28px; background: white; }
+.vfg-access-brand { color: #17477e; font-weight: 700; font-size: 14px; margin: 0 0 16px; }
+.vfg-access-card h1 { margin: 0 0 16px; }
+.vfg-access-card p, .vfg-access-card li { font-size: 16px; line-height: 1.65; }
+.vfg-access-card ol { margin: 18px 0 24px; padding-left: 24px; }
+.vfg-access-card a { color: #124a7c; font-weight: 600; }
 .vfg-message:not(:empty), .vfg-notice { padding: 12px; background: #fff3d8; border-radius: 7px; color: #704b0c; }
 .vfg-highlight { outline: 3px solid #b75b00; outline-offset: 5px; animation: vfg-pulse 1s ease-in-out 3; }
 @keyframes vfg-pulse { 50% { outline-color: #b75b0040; } }
@@ -61,6 +67,7 @@ body.vsi-form-page { font-family: system-ui, -apple-system, "Segoe UI", sans-ser
   .vsi-form-page .header, .vsi-form-page header, .vsi-form-page .body { padding: 18px; }
   .vsi-form-page .header h1, .vsi-form-page header h1 { font-size: 22px; }
   .vsi-form-page main > h1 { font-size: 23px; }
+  .vsi-form-page .vfg-access-card { padding: 22px 18px; margin: 16px auto; }
   .vfg-introduction, .vfg-finish { margin: 16px 14px; padding: 14px; }
   .vfg-head { padding: 14px; gap: 8px; }
   .vfg-head h2 { font-size: 18px; }

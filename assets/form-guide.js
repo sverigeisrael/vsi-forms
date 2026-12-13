@@ -5,6 +5,23 @@
   const key = script?.dataset.formGuide;
   const content = window.VsiFormGuides?.[key];
   if (!content) return;
+  function showUnavailable(state) {
+    document.body.classList.add('vsi-form-page');
+    const card = document.createElement('main'); card.className = 'vfg-access-card'; card.id = 'vfg-access-card';
+    const brand = document.createElement('p'); brand.className = 'vfg-access-brand'; brand.textContent = 'Vänskapsförbundet Sverige–Israel';
+    const title = document.createElement('h1'); title.id = 'vfg-access-title';
+    title.textContent = state.reason === 'missing-link' ? 'Öppna formuläret via ditt mejl' : 'Formuläret kan inte öppnas just nu';
+    card.setAttribute('aria-labelledby', title.id);
+    const message = document.createElement('p'); message.setAttribute('role', 'status');
+    message.textContent = state.reason === 'missing-link' ? 'Det här är ett personligt formulär. Den vanliga webbadressen räcker inte för att visa dina uppgifter.' : 'Länken kan ha gått ut eller återkallats, eller så gick det inte att läsa formuläret.';
+    const steps = document.createElement('ol');
+    for (const text of ['Gå tillbaka till mejlet från VSI:s administration.', 'Öppna den fullständiga länken i mejlet.', 'Om länken fortfarande inte fungerar, be administrationen om en ny.']) {
+      const item = document.createElement('li'); item.textContent = text; steps.append(item);
+    }
+    const contact = document.createElement('a'); contact.href = 'mailto:administration@sverigeisrael.se'; contact.textContent = 'Kontakta VSI:s administration';
+    card.append(brand, title, message, steps, contact);
+    document.body.replaceChildren(card);
+  }
   function init() {
     if (document.getElementById('vfg-dialog')) return;
     document.body.classList.add('vsi-form-page');
@@ -20,7 +37,7 @@
     };
     const button = (text, cls) => { const element = make('button', text, cls); element.type = 'button'; return element; };
     const host = key === 'arende' ? document.querySelector('#innehall') :
-      document.querySelector('#blankett, main, .kort') || document.body;
+      document.querySelector('#blankett, main, .kort');
     if (!host) return;
     const dialog = make('dialog', null, 'vfg-dialog'); dialog.id = 'vfg-dialog';
     dialog.setAttribute('aria-labelledby', 'vfg-title');
@@ -109,6 +126,19 @@
     refreshCopy();
     const readOnlyNotice = content.readOnly && find(content.readOnly.selector);
     if (readOnlyNotice) new MutationObserver(refreshCopy).observe(readOnlyNotice, {attributes:true, attributeFilter:['style','hidden']});
+    const invalidPost = key === 'inlagg' && document.getElementById('ogiltig');
+    if (invalidPost) {
+      const refreshVisibility = () => { const unavailable = !blocked(invalidPost); introduction.hidden = unavailable; finish.hidden = unavailable; };
+      refreshVisibility();new MutationObserver(refreshVisibility).observe(invalidPost, {attributes:true,attributeFilter:['style','hidden']});
+    }
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
+  function start() {
+    const state = window.VsiSecure?.getState?.();
+    if (state?.status === 'loading') return;
+    if (state?.status === 'unavailable') { showUnavailable(state); return; }
+    init();
+  }
+  // The form's existing rejection handler may replace the body. Wait until it has run.
+  window.addEventListener('vsi-form-status', () => setTimeout(start, 0));
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {once:true}); else start();
 })();

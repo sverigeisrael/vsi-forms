@@ -3,6 +3,8 @@ window.VsiSecure = (() => {
   const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
   const endpoint = 'https://sverigeisrael.se/wp-json/vsi/v1/forms/';
   let submissionId = null;
+  let state = Object.freeze({ status: 'idle' });
+  const setState = next => { state = Object.freeze(next); window.dispatchEvent(new Event('vsi-form-status')); };
   const post = async (route, data) => {
     const response = await fetch(endpoint + route, { method: 'POST', credentials: 'omit',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), cache: 'no-store', referrerPolicy: 'no-referrer' });
@@ -11,12 +13,24 @@ window.VsiSecure = (() => {
     return value;
   };
   return {
+    getState() { return state; },
     async load(type) {
-      if (!/^[a-f0-9]{64}$/.test(token)) throw new Error('Be administrationen om en ny säker formulärlänk.');
-      history.replaceState(null, '', location.pathname);
-      const result = await post('data', { token });
-      if (result.type !== type) throw new Error('Länken gäller ett annat formulär.');
-      return result.data;
+      setState({ status: 'loading', type });
+      try {
+        if (!/^[a-f0-9]{64}$/.test(token)) {
+          const error = new Error('Öppna den fullständiga, personliga länken i mejlet från VSI:s administration.');
+          error.missingLink = true;
+          throw error;
+        }
+        history.replaceState(null, '', location.pathname);
+        const result = await post('data', { token });
+        if (result.type !== type) throw new Error('Länken gäller ett annat formulär.');
+        setState({ status: 'ready', type });
+        return result.data;
+      } catch (error) {
+        setState({ status: 'unavailable', type, reason: error.missingLink ? 'missing-link' : 'load-error', message: error.message });
+        throw error;
+      }
     },
     async submit(data) {
       if (!submissionId) submissionId = [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
