@@ -65,30 +65,32 @@
   .bild-forhand img { display: block; max-width: 100%; max-height: 160px; border: 1px solid #dde4ed; border-radius: 6px; background: #fff; margin-bottom: 4px; }
   .bild-fel { color: #c00; font-weight: 600; }
 </style>
+<link rel="stylesheet" href="hjalp.css">
 </head>
 <body>
 <div class="kort">
   <div class="logo-rad"><img src="../assets/vsi-logo.png" alt="Vänskapsförbundet Sverige–Israel"></div>
   <div class="header">
-    <h1>Israelnytt — redaktörsformulär</h1>
-    <p>Fyll i innehållet till nästa nummer. Artikelbilder väljs/genereras i appen.</p>
+    <h1>Material till nästa Israelnytt</h1>
+    <p>Skriv ledaren, tipsa om artiklar och lägg till det material du vill ha med. Redaktionen färdigställer numret.</p>
   </div>
 
   <div class="body" id="formularet">
-    <div class="info-box">
-      Så här gör du nästa <strong>Israelnytt</strong>. Du behöver inte tänka på
-      artikelbilder, kategorier eller layout – det fixas i redaktionen. Fyll bara i texterna nedan och
-      klicka <strong>Skicka in</strong> längst ner. Vill du ha med en annons eller bild mellan
-      artiklarna kan du bifoga den i steg 5.
-    </div>
+    <div class="info-box"><strong>Du lämnar innehållet – redaktionen tar hand om formen.</strong><br>
+      Fyll i ledaren eller minst en artikel. Video, insändare och bilder/annonser är valfria.
+      Artikelbilder, kategorier och layout ordnas i redaktionen.</div>
+    <div class="nb-help-row"><button type="button" class="vsi-help-button" data-vsi-help-open aria-haspopup="dialog" aria-controls="vsi-help-dialog"><span class="vsi-help-question" aria-hidden="true">?</span> Hjälp – så fyller du i</button></div>
+    <nav class="nb-jump" aria-label="Gå till en del av formuläret">
+      <a href="#nb-ledare">1. Ledaren</a><a href="#nb-artiklar">2. Artiklar</a><a href="#nb-video">3. Video</a><a href="#nb-insandare">4. Insändare</a><a href="#nb-bilder">5. Bilder och annonser</a>
+    </nav>
 
     <label for="redaktor">Ditt namn</label>
     <input type="text" id="redaktor" placeholder="T.ex. Mats Fält" value="Mats Fält">
 
     <!-- LEDARE -->
-    <div class="sektion">
-      <div class="sektion-rubrik">1 · Ledaren (Redaktören har ordet)</div>
-      <div class="hint" style="margin-bottom:8px;">Skriv din text. Lämna en <strong>blankrad</strong> mellan styckena så blir det luft mellan dem i nyhetsbrevet.</div>
+    <div class="sektion" id="nb-ledare" role="region" aria-labelledby="nb-ledare-title" tabindex="-1">
+      <h2 class="sektion-rubrik" id="nb-ledare-title">1 · Ledaren (Redaktören har ordet)</h2>
+      <div class="hint" style="margin-bottom:8px;">Skriv eller klistra in ledartexten. Lämna en <strong>blankrad mellan styckena</strong> (tryck Enter två gånger), så blir texten lättare att läsa.</div>
       <label for="l-text">Text</label>
       <textarea id="l-text" rows="6" placeholder="Skriv ledaren här…" oninput="kollaStycken(this)"></textarea>
       <div class="stycke-varning" id="l-stycke-varning">⚠ Det här ser ut som ETT långt stycke utan blankrader — texten kan bli tät och svårläst i nyhetsbrevet. Lämna en tom rad där ett nytt stycke ska börja (tryck Enter två gånger).</div>
@@ -105,24 +107,24 @@
     </div>
 
     <!-- ARTIKLAR -->
-    <div class="sektion">
-      <div class="sektion-rubrik">2 · Artiklar</div>
-      <div class="hint" style="margin-bottom:8px;">För varje tips: <strong>klistra in länken</strong> och skriv en kort rubrik + 1–2 meningar. Har du fått ett mejl du vill vidarebefordra (t.ex. ett nyhetsbrev)? Öppna "Klistra in mejl i stället" under artikeln och klistra in HELA mejlet — vi tolkar det åt dig. Klicka <strong>＋ Lägg till artikel</strong> för fler.</div>
+    <div class="sektion" id="nb-artiklar" role="region" aria-labelledby="nb-artiklar-title" tabindex="-1">
+      <h2 class="sektion-rubrik" id="nb-artiklar-title">2 · Artiklar</h2>
+      <div class="hint" style="margin-bottom:8px;">En ruta per artikel: klistra in länken och skriv en rubrik och 1–2 meningar om innehållet. Har du fått tipset via mejl? Använd <strong>Klistra in mejl i stället</strong> i artikelrutan, granska förslaget och välj sedan att använda det. Lägg till fler rutor vid behov.</div>
       <div id="artiklar"></div>
       <button type="button" class="lagg-till" onclick="laggTillArtikel()">＋ Lägg till artikel</button>
     </div>
 
     <!-- VIDEO -->
-    <div class="sektion">
-      <div class="sektion-rubrik">3 · Video &amp; klipp <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></div>
+    <div class="sektion" id="nb-video" role="region" aria-labelledby="nb-video-title" tabindex="-1">
+      <h2 class="sektion-rubrik" id="nb-video-title">3 · Video &amp; klipp <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></h2>
       <div class="hint" style="margin-bottom:8px;">Klistra in en länk till ett klipp (YouTube, Facebook eller X). Upp till 9 visas.</div>
       <div id="videor"></div>
       <button type="button" class="lagg-till" onclick="laggTillVideo()">＋ Lägg till videoklipp</button>
     </div>
 
     <!-- INSÄNDARE -->
-    <div class="sektion">
-      <div class="sektion-rubrik">4 · Insändare / Debatt <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></div>
+    <div class="sektion" id="nb-insandare" role="region" aria-labelledby="nb-insandare-title" tabindex="-1">
+      <h2 class="sektion-rubrik" id="nb-insandare-title">4 · Insändare / Debatt <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></h2>
       <div class="hint" style="margin-bottom:8px;">Lämna tomt om det inte finns någon insändare i det här numret.</div>
       <label for="i-rubrik">Rubrik</label>
       <input type="text" id="i-rubrik" placeholder="Lämna tomt om ingen insändare">
@@ -141,15 +143,18 @@
     </div>
 
     <!-- BILDER / ANNONSER -->
-    <div class="sektion">
-      <div class="sektion-rubrik">5 · Bilder och annonser <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></div>
+    <div class="sektion" id="nb-bilder" role="region" aria-labelledby="nb-bilder-title" tabindex="-1">
+      <h2 class="sektion-rubrik" id="nb-bilder-title">5 · Bilder och annonser <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></h2>
       <div class="hint" style="margin-bottom:8px;">Vill du ha med en annons eller bild mellan artiklarna? Bifoga en <strong>PDF</strong> (första sidan används), <strong>JPG</strong> eller <strong>PNG</strong> – högst 10 MB per fil. Bilden visas i full bredd. Artiklarna står två och två, så en bild hamnar efter en hel artikelrad.</div>
       <div id="bilder"></div>
       <button type="button" class="lagg-till" onclick="laggTillBild()">＋ Lägg till bild eller annons</button>
     </div>
 
+    <div class="nb-review"><h2>Kontrollera innan du skickar</h2><p>Är länkarna rätt och texterna färdiga? Kontrollera också namn, eventuella bilagor och var bilderna ska placeras.</p></div>
+    <p class="nb-submit-hint">Du skickar materialet till redaktionen. Nyhetsbrevet publiceras eller skickas inte till prenumeranterna av den här knappen.</p>
+    <div class="nb-help-row"><button type="button" class="vsi-help-button" data-vsi-help-open aria-haspopup="dialog" aria-controls="vsi-help-dialog"><span class="vsi-help-question" aria-hidden="true">?</span> Hjälp – så fyller du i</button></div>
     <button type="button" class="skicka" id="skicka-knapp" onclick="skicka()">Skicka in till redaktionen</button>
-    <div class="fel-box" id="fel-box"></div>
+    <div class="fel-box" id="fel-box" role="alert"></div>
   </div>
 
   <div class="bekraftelse" id="bekraftelse">
@@ -158,6 +163,35 @@
     <p>Redaktionen läser in det i VSI Admin-appen och färdigställer numret.</p>
   </div>
 </div>
+
+<dialog id="vsi-help-dialog" aria-labelledby="vsi-help-title">
+  <div class="vsi-help-head"><h2 id="vsi-help-title">Så lämnar du material till Israelnytt</h2><button type="button" class="vsi-help-close" data-vsi-help-close aria-label="Stäng hjälpen">Stäng ×</button></div>
+  <div class="vsi-help-body">
+    <p class="vsi-help-lead">Du behöver bara lämna innehållet. Redaktionen ordnar artikelbilder, kategorier och layout. Välj <strong>Visa mig</strong> för att gå till rätt ställe i formuläret.</p>
+    <div class="vsi-help-short"><strong>Kortversion</strong><ol><li>Ange vem som lämnar materialet.</li><li>Fyll i ledaren eller minst en artikel.</li><li>Lägg till video, insändare och bilder/annonser om du vill.</li><li>Kontrollera och välj Skicka in till redaktionen.</li></ol></div>
+    <ol class="vsi-help-steps">
+      <li><h3>Börja med ditt namn</h3><p>Kontrollera namnet så att redaktionen vet vem materialet kommer från. Namnet under ledartexten är en separat uppgift – det är den som står som skribent.</p><button type="button" class="vsi-help-show" data-vsi-help-target="#redaktor" data-vsi-help-label="ditt namn">Visa mig</button></li>
+      <li><h3>Skriv ledaren</h3><p>Skriv eller klistra in texten. Kontrollera skribentens namn och titel under textfältet. Du kan lämna ledaren tom om du i stället skickar minst en artikel.</p><div class="vsi-help-tip">Tryck Enter två gånger mellan styckena. Då blir det en blankrad i texten.</div><button type="button" class="vsi-help-show" data-vsi-help-target="#l-text" data-vsi-help-label="ledartexten">Visa mig</button></li>
+      <li><h3>Lägg in artiklar</h3><p>Använd en ruta per artikel. Lägg in länken, en kort rubrik och en ingress på 1–2 meningar. Källa är valfri. Välj Lägg till artikel för fler tips och ta bort rutor du inte behöver.</p><button type="button" class="vsi-help-show" data-vsi-help-target="#nb-artiklar" data-vsi-help-label="artiklar">Visa mig</button></li>
+      <li><h3>Har du fått tipset via mejl? <span class="vsi-help-optional">Bara vid behov</span></h3><p>I artikelrutan finns Klistra in mejl i stället. Öppna den delen, klistra in mejlets text och välj Tolka mejlet. Kontrollera rubrik, ingress, källa och länk i förslaget och välj sedan Använd förslaget ovan.</p><div class="vsi-help-tip">Tolkningen ger ett förslag. Kontrollera alltid att rätt länk och rätt innehåll följde med.</div><button type="button" class="vsi-help-show" data-vsi-help-target="#nb-artiklar" data-vsi-help-label="artiklar och mejlinklistring">Visa mig</button></li>
+      <li><h3>Lägg till videoklipp <span class="vsi-help-optional">Valfritt</span></h3><p>Klistra in en länk från YouTube, Facebook eller X. Skriv en titel och gärna en kort presentation. Lägg till fler rutor vid behov. Upp till nio klipp visas.</p><button type="button" class="vsi-help-show" data-vsi-help-target="#nb-video" data-vsi-help-label="videoklipp">Visa mig</button></li>
+      <li><h3>Lämna en insändare eller debatttext <span class="vsi-help-optional">Valfritt</span></h3><p>Fyll i rubrik och text. Ange skribent eller källa och eventuell länk. Lämna hela delen tom om den inte behövs.</p><button type="button" class="vsi-help-show" data-vsi-help-target="#nb-insandare" data-vsi-help-label="insändare och debatt">Visa mig</button></li>
+      <li><h3>Bifoga bilder och annonser <span class="vsi-help-optional">Valfritt</span></h3><p>Välj Lägg till bild eller annons och bifoga PDF, JPG eller PNG, högst 10 MB per fil. Välj placering och skriv en beskrivning som också hjälper den som använder skärmläsare. En klickbar länk är valfri.</p><div class="vsi-help-tip">För PDF används den första sidan. Bilder mellan artiklarna placeras efter en hel artikelrad, eftersom artiklarna står två och två. Vanliga artikelbilder ordnas i redaktionen.</div><button type="button" class="vsi-help-show" data-vsi-help-target="#nb-bilder" data-vsi-help-label="bilder och annonser">Visa mig</button></li>
+      <li><h3>Kontrollera och skicka in</h3><p>Kontrollera texterna, länkarna och eventuella bilagor. Välj Skicka in till redaktionen och vänta på bekräftelsen på sidan. Knappen lämnar materialet till redaktionen – den skickar inte nyhetsbrevet till prenumeranterna.</p><button type="button" class="vsi-help-show" data-vsi-help-target="#skicka-knapp" data-vsi-help-label="knappen Skicka in till redaktionen">Visa mig</button></li>
+    </ol>
+    <div class="vsi-help-faq"><h3>Vanliga frågor</h3>
+      <details><summary>Måste jag fylla i alla delar?</summary><p>Nej. Fyll i ledartext eller minst en artikel. Video, insändare och bilder/annonser är valfria. Enbart en video eller bilaga räcker inte för att skicka formuläret.</p></details>
+      <details><summary>Behöver jag välja bilder till varje artikel?</summary><p>Nej. Redaktionen ordnar artikelbilder. Bilder och annonser i steg 5 är extra material som ska visas separat i nyhetsbrevet.</p></details>
+      <details><summary>Vad gör jag om mejltolkningen blir fel?</summary><p>Ändra förslaget i artikelns vanliga fält. Du behöver inte använda förslaget om det inte passar.</p></details>
+      <details><summary>Vad händer när jag skickar in?</summary><p>Innehållet skickas till redaktionen som läser in det i VSI Admin och färdigställer numret. En bekräftelse visas på sidan när innehållet har skickats.</p></details>
+      <details><summary>Försvinner min text när jag öppnar hjälpen?</summary><p>Nej. Hjälpen ändrar eller skickar inga uppgifter. Du kan stänga den och fortsätta där du var. Uppgifterna sparas däremot inte automatiskt om du laddar om eller stänger sidan.</p></details>
+      <details><summary>Det går inte att skicka – vad gör jag?</summary><p>Läs felmeddelandet på sidan. Kontrollera först att du har ledartext eller en artikel. Vid bildfel: kontrollera filtyp och storlek, försök igen eller ta bort bilagan. Vid fortsatt fel kan du kontakta administration@sverigeisrael.se.</p></details>
+    </div>
+  </div>
+  <div class="vsi-help-foot"><button type="button" class="vsi-help-done" data-vsi-help-close>Jag förstår – stäng hjälpen</button></div>
+</dialog>
+<p id="vsi-help-status" class="vsi-help-status" role="status" aria-live="polite"></p>
+<script src="hjalp.js" defer></script>
 
 <script>
 let artNr = 0, vidNr = 0;
@@ -170,22 +204,22 @@ function laggTillArtikel(data) {
   div.dataset.art = '1';
   div.innerHTML = `
     <span class="num">Artikel</span>
-    <button type="button" class="ta-bort" title="Ta bort" onclick="this.parentNode.remove()">×</button>
-    <label>Länk till artikeln</label>
-    <input type="url" class="a-url" value="${data.url||''}" placeholder="Klistra in webbadressen, t.ex. https://www.svd.se/…">
-    <label>Rubrik</label>
-    <input type="text" class="a-rubrik" value="${(data.title||'').replace(/"/g,'&quot;')}" placeholder="Kort rubrik – t.ex. Ambassadören om sin tid i Sverige">
-    <label>Ingress (1–2 meningar)</label>
-    <textarea class="a-ingress" rows="2" placeholder="Vad handlar artikeln om? Skriv gärna med egna ord.">${data.ingress||''}</textarea>
-    <label>Källa <span style="font-weight:400;color:#6B7280;">(valfritt)</span></label>
-    <input type="text" class="a-kalla" value="${(data.source||'').replace(/"/g,'&quot;')}" placeholder="T.ex. Svenska Dagbladet">
+    <button type="button" class="ta-bort" title="Ta bort" aria-label="Ta bort artikeln" onclick="this.parentNode.remove()">×</button>
+    <label for="a-${artNr}-url">Länk till artikeln</label>
+    <input type="url" id="a-${artNr}-url" class="a-url" value="${data.url||''}" placeholder="Klistra in webbadressen, t.ex. https://www.svd.se/…">
+    <label for="a-${artNr}-rubrik">Rubrik</label>
+    <input type="text" id="a-${artNr}-rubrik" class="a-rubrik" value="${(data.title||'').replace(/"/g,'&quot;')}" placeholder="Kort rubrik – t.ex. Ambassadören om sin tid i Sverige">
+    <label for="a-${artNr}-ingress">Ingress (1–2 meningar)</label>
+    <textarea id="a-${artNr}-ingress" class="a-ingress" rows="2" placeholder="Vad handlar artikeln om? Skriv gärna med egna ord.">${data.ingress||''}</textarea>
+    <label for="a-${artNr}-kalla">Källa <span style="font-weight:400;color:#6B7280;">(valfritt)</span></label>
+    <input type="text" id="a-${artNr}-kalla" class="a-kalla" value="${(data.source||'').replace(/"/g,'&quot;')}" placeholder="T.ex. Svenska Dagbladet">
     <div class="hint">Bild och kategori sätts automatiskt i redaktionen.</div>
 
     <div class="rahjalp">
       <button type="button" class="rahjalp-knapp" onclick="visaRaMejl(this)">📋 Klistra in mejl i stället för att fylla i fälten själv</button>
       <div class="ra-block" style="display:none;margin-top:10px;">
-        <label>Klistra in HELA mejlet (Ctrl+A, Ctrl+C i mejlet, sedan Ctrl+V här)</label>
-        <textarea class="a-ramejl" rows="8" placeholder="Klistra in mejlet i sin helhet här — vi plockar bort avsändaruppgifter, citatstreck och sociala-medier-länkar automatiskt och föreslår rubrik, ingress och källa."></textarea>
+        <label for="a-${artNr}-ramejl">Klistra in HELA mejlet (Ctrl+A, Ctrl+C i mejlet, sedan Ctrl+V här)</label>
+        <textarea id="a-${artNr}-ramejl" class="a-ramejl" rows="8" placeholder="Klistra in mejlet i sin helhet här — vi plockar bort avsändaruppgifter, citatstreck och sociala-medier-länkar automatiskt och föreslår rubrik, ingress och källa."></textarea>
         <button type="button" class="tolka-knapp" onclick="tolkaRaMejl(this)">🧹 Tolka mejlet</button>
 
         <div class="forhandsvisning">
@@ -336,13 +370,13 @@ function laggTillVideo(data) {
   div.dataset.vid = '1';
   div.innerHTML = `
     <span class="num">Video</span>
-    <button type="button" class="ta-bort" title="Ta bort" onclick="this.parentNode.remove()">×</button>
-    <label>Länk (YouTube, Facebook eller X)</label>
-    <input type="url" class="v-url" value="${data.url||''}" placeholder="Klistra in klippets länk, t.ex. https://youtu.be/…">
-    <label>Titel</label>
-    <input type="text" class="v-titel" value="${(data.title||'').replace(/"/g,'&quot;')}" placeholder="Klippets rubrik">
-    <label>Presentation <span style="font-weight:400;color:#6B7280;">(valfritt)</span></label>
-    <textarea class="v-ingress" rows="2" placeholder="En mening om vad klippet handlar om.">${data.ingress||''}</textarea>
+    <button type="button" class="ta-bort" title="Ta bort" aria-label="Ta bort videoklippet" onclick="this.parentNode.remove()">×</button>
+    <label for="v-${vidNr}-url">Länk (YouTube, Facebook eller X)</label>
+    <input type="url" id="v-${vidNr}-url" class="v-url" value="${data.url||''}" placeholder="Klistra in klippets länk, t.ex. https://youtu.be/…">
+    <label for="v-${vidNr}-titel">Titel</label>
+    <input type="text" id="v-${vidNr}-titel" class="v-titel" value="${(data.title||'').replace(/"/g,'&quot;')}" placeholder="Klippets rubrik">
+    <label for="v-${vidNr}-ingress">Presentation <span style="font-weight:400;color:#6B7280;">(valfritt)</span></label>
+    <textarea id="v-${vidNr}-ingress" class="v-ingress" rows="2" placeholder="En mening om vad klippet handlar om.">${data.ingress||''}</textarea>
   `;
   document.getElementById('videor').appendChild(div);
 }
