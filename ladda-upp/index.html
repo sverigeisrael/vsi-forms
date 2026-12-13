@@ -49,6 +49,10 @@
   .samling-rad input[type=checkbox] { width: 17px; height: 17px; cursor: pointer; flex-shrink: 0; }
   .samling-rad span { font-size: 13px; font-weight: 600; color: #003f7f; }
 </style>
+
+<link rel="stylesheet" href="../assets/form-guide.css">
+<script src="../assets/form-guide-content.js" defer></script>
+<script src="../assets/form-guide.js" data-form-guide="ladda-upp" defer></script>
 </head>
 <body>
 <div class="kort">
@@ -132,7 +136,7 @@
       </div>
     </form>
 
-    <div class="fel-box" id="fel-box"></div>
+    <div class="fel-box" id="fel-box" role="alert"></div>
   </div>
 
   <div class="bekraftelse" id="bekraftelse-vy">

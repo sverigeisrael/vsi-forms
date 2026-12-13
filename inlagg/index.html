@@ -40,6 +40,10 @@ if (inlaggToken) history.replaceState(null, '', location.pathname);
   .bekraftelse h2, .ogiltig h2 { color: #004A99; font-size: 20px; margin: 12px 0 6px; }
   .bekraftelse p, .ogiltig p { color: #374151; font-size: 14px; }
 </style>
+
+<link rel="stylesheet" href="../assets/form-guide.css">
+<script src="../assets/form-guide-content.js" defer></script>
+<script src="../assets/form-guide.js" data-form-guide="inlagg" defer></script>
 </head>
 <body>
 <div class="kort">
@@ -75,7 +79,7 @@ if (inlaggToken) history.replaceState(null, '', location.pathname);
     <div class="hint" style="margin-top:14px;line-height:1.5;">Skriv i en respektfull, seriös och korrekt ton — texten publiceras i föreningens namn. Vänskapsförbundet har inget utgivningsbevis, så du som avsändare är själv juridiskt ansvarig för innehållet.</div>
 
     <button type="button" class="skicka" id="skicka-knapp" onclick="skicka()">Skicka in</button>
-    <div class="fel-box" id="fel-box"></div>
+    <div class="fel-box" id="fel-box" role="alert"></div>
   </div>
 
   <div class="bekraftelse" id="bekraftelse">

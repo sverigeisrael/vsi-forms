@@ -122,6 +122,10 @@
   .endast-visning .valfri-sektion > summary { pointer-events:none; }
   .endast-visning .valfri-sektion > summary::before { opacity:.35; }
 </style>
+
+<link rel="stylesheet" href="../assets/form-guide.css">
+<script src="../assets/form-guide-content.js" defer></script>
+<script src="../assets/form-guide.js" data-form-guide="styrelse" defer></script>
 </head>
 <body>
 <div class="kort">
@@ -137,17 +141,8 @@
       &#128065; <strong>Endast visning.</strong> Bara ordförande, vice ordförande, sekreterare och kassör kan redigera styrelsen — du kan se föreningens funktionärer och uppgifter.
     </div>
 
-    <div class="guide-box">
-      <div class="guide-titel">Så här gör du</div>
-      <ol class="guide-steg">
-        <li><strong>Kontrollera styrelsen</strong> – ta bort dem som lämnat, lägg till nya.</li>
-        <li><span class="valfri-tag">Valfritt</span> ansvariga &amp; publika uppgifter.</li>
-        <li><strong>Bekräfta &amp; skicka in.</strong></li>
-      </ol>
-    </div>
-
-    <div class="lank-info">
-      &#128279; <strong>Spara gärna denna länk.</strong> Den kan användas – och delas internt i styrelsen – för att när som helst se föreningens funktionärer och uppgifter.
+<div class="lank-info">
+      &#128279; <strong>Spara mejlet med din länk.</strong> Om länken inte längre fungerar, be administrationen om en ny.
     </div>
 
     <div class="lank-info" style="background:#fff6e8;border-color:#e0b070;">
@@ -262,7 +257,7 @@
       </button>
       <div class="skicka-orsak" id="skicka-orsak"></div>
     </div>
-    <div class="fel-box" id="fel-box"></div>
+    <div class="fel-box" id="fel-box" role="alert"></div>
   </div>
 
   <div class="bekraftelse" id="bekraftelse">
