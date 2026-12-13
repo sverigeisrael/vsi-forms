@@ -60,6 +60,10 @@
   .borttaget li { margin-bottom: 3px; word-break: break-all; }
   .anvand-forslag { background: #1a8a1a; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; }
   .anvand-forslag:hover { background: #146614; }
+  input[type=file] { font-size: 13px; margin-top: 2px; max-width: 100%; }
+  .bild-forhand { margin-top: 8px; font-size: 12px; color: #374151; }
+  .bild-forhand img { display: block; max-width: 100%; max-height: 160px; border: 1px solid #dde4ed; border-radius: 6px; background: #fff; margin-bottom: 4px; }
+  .bild-fel { color: #c00; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -67,14 +71,15 @@
   <div class="logo-rad"><img src="../assets/vsi-logo.png" alt="Vänskapsförbundet Sverige–Israel"></div>
   <div class="header">
     <h1>Israelnytt — redaktörsformulär</h1>
-    <p>Fyll i innehållet till nästa nummer. Bilder väljs/genereras i appen.</p>
+    <p>Fyll i innehållet till nästa nummer. Artikelbilder väljs/genereras i appen.</p>
   </div>
 
   <div class="body" id="formularet">
     <div class="info-box">
-      Så här gör du nästa <strong>Israelnytt</strong> i fyra enkla steg. Du behöver inte tänka på
-      bilder, kategorier eller layout – det fixas i redaktionen. Fyll bara i texterna nedan och
-      klicka <strong>Skicka in</strong> längst ner.
+      Så här gör du nästa <strong>Israelnytt</strong>. Du behöver inte tänka på
+      artikelbilder, kategorier eller layout – det fixas i redaktionen. Fyll bara i texterna nedan och
+      klicka <strong>Skicka in</strong> längst ner. Vill du ha med en annons eller bild mellan
+      artiklarna kan du bifoga den i steg 5.
     </div>
 
     <label for="redaktor">Ditt namn</label>
@@ -133,6 +138,14 @@
           <input type="url" id="i-url" placeholder="https://…">
         </div>
       </div>
+    </div>
+
+    <!-- BILDER / ANNONSER -->
+    <div class="sektion">
+      <div class="sektion-rubrik">5 · Bilder och annonser <span style="font-weight:400;text-transform:none;letter-spacing:0;">(valfritt)</span></div>
+      <div class="hint" style="margin-bottom:8px;">Vill du ha med en annons eller bild mellan artiklarna? Bifoga en <strong>PDF</strong> (första sidan används), <strong>JPG</strong> eller <strong>PNG</strong> – högst 10 MB per fil. Bilden visas i full bredd. Artiklarna står två och två, så en bild hamnar efter en hel artikelrad.</div>
+      <div id="bilder"></div>
+      <button type="button" class="lagg-till" onclick="laggTillBild()">＋ Lägg till bild eller annons</button>
     </div>
 
     <button type="button" class="skicka" id="skicka-knapp" onclick="skicka()">Skicka in till redaktionen</button>
@@ -334,6 +347,146 @@ function laggTillVideo(data) {
   document.getElementById('videor').appendChild(div);
 }
 
+// ---------------------------------------------------------------------------
+// Bilder och annonser mellan artiklarna. Filen laddas upp till föreningens Cloudinary
+// när formuläret skickas (PDF som "raw", bilder som "image"); bara adressen följer med
+// i mejlet. VSI Admin gör om PDF:ens första sida till en bild vid inläsningen.
+// Placeringarna är desamma som i appen (efter_ledaren | efter_artikel_N |
+// efter_artiklarna | efter_video). Artiklarna står två och två i nyhetsbrevet, så
+// "efter artikel 1–2" betyder efter första artikelraden.
+// ---------------------------------------------------------------------------
+const BILD_MAX_BYTE = 10 * 1024 * 1024;
+const BILD_TYPER = /\.(pdf|jpe?g|png)$/i;
+let bildNr = 0;
+
+function antalIfylldaArtiklar() {
+  let n = 0;
+  document.querySelectorAll('[data-art]').forEach(el => {
+    if (el.querySelector('.a-rubrik').value.trim() || el.querySelector('.a-url').value.trim()) n++;
+  });
+  return n;
+}
+
+function placeringsAlternativ() {
+  const antal = antalIfylldaArtiklar();
+  const sistaRadStart = Math.floor(Math.max(antal - 1, 0) / 2) * 2;
+  const alt = [['efter_ledaren', 'Efter ledaren']];
+  for (let n = 2; n <= sistaRadStart; n += 2) alt.push(['efter_artikel_' + n, 'Efter artikel ' + (n - 1) + '–' + n]);
+  alt.push(['efter_artiklarna', 'Efter alla artiklar']);
+  alt.push(['efter_video', 'Efter videoklippen']);
+  return alt;
+}
+
+// Bygger om valen (antalet artiklar kan ha ändrats) men behåller valet om det finns kvar.
+function uppdateraPlaceringar(select) {
+  const fore = select.value || 'efter_artiklarna';
+  const alt = placeringsAlternativ();
+  select.innerHTML = '';
+  alt.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; select.appendChild(o); });
+  select.value = alt.some(([v]) => v === fore) ? fore : 'efter_artiklarna';
+}
+
+function laggTillBild() {
+  bildNr++;
+  const id = 'bild-' + bildNr;
+  const div = document.createElement('div');
+  div.className = 'item';
+  div.dataset.bild = '1';
+  div.innerHTML = `
+    <span class="num">Bild</span>
+    <button type="button" class="ta-bort" title="Ta bort" aria-label="Ta bort bilden" onclick="this.parentNode.remove()">×</button>
+    <label for="${id}-fil">Fil (PDF, JPG eller PNG)</label>
+    <input type="file" id="${id}-fil" class="b-fil" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onchange="bildVald(this)">
+    <div class="bild-forhand" aria-live="polite"></div>
+    <label for="${id}-plats">Var ska bilden visas?</label>
+    <select id="${id}-plats" class="b-plats" onfocus="uppdateraPlaceringar(this)" onmousedown="uppdateraPlaceringar(this)"></select>
+    <label for="${id}-alt">Beskrivning av bilden <span style="font-weight:400;color:#6B7280;">(läses upp för synskadade)</span></label>
+    <input type="text" id="${id}-alt" class="b-alt" maxlength="300" placeholder="T.ex. Annons: SMDA:s Chanukainsamling 2026">
+    <label for="${id}-lank">Länk när man klickar på bilden <span style="font-weight:400;color:#6B7280;">(valfritt)</span></label>
+    <input type="url" id="${id}-lank" class="b-lank" placeholder="https://…">
+  `;
+  document.getElementById('bilder').appendChild(div);
+  uppdateraPlaceringar(div.querySelector('.b-plats'));
+}
+
+function bildVald(input) {
+  const item = input.closest('.item');
+  const forhand = item.querySelector('.bild-forhand');
+  delete item.dataset.url; delete item.dataset.typ; delete item.dataset.nyckel;
+  if (item.dataset.objektUrl) { URL.revokeObjectURL(item.dataset.objektUrl); delete item.dataset.objektUrl; }
+  forhand.textContent = '';
+  const fil = input.files && input.files[0];
+  if (!fil) return;
+  const fel = kontrolleraBildfil(fil);
+  if (fel) { forhand.innerHTML = ''; const s = document.createElement('span'); s.className = 'bild-fel'; s.textContent = '⚠ ' + fel; forhand.appendChild(s); return; }
+  const mb = (fil.size / 1024 / 1024).toFixed(1).replace('.', ',');
+  if (/\.pdf$/i.test(fil.name)) {
+    forhand.textContent = '📄 ' + fil.name + ' (' + mb + ' MB) – första sidan används.';
+  } else {
+    const url = URL.createObjectURL(fil);
+    item.dataset.objektUrl = url;
+    const img = document.createElement('img');
+    img.src = url; img.alt = 'Förhandsvisning av ' + fil.name;
+    forhand.appendChild(img);
+    forhand.appendChild(document.createTextNode(fil.name + ' (' + mb + ' MB)'));
+  }
+  const alt = item.querySelector('.b-alt');
+  if (!alt.value.trim()) alt.value = fil.name.replace(/\.[^.]+$/, '').replace(/[_\-–]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function kontrolleraBildfil(fil) {
+  if (!BILD_TYPER.test(fil.name)) return 'Filtypen stöds inte – välj PDF, JPG eller PNG.';
+  if (fil.size > BILD_MAX_BYTE) return 'Filen är större än 10 MB. Spara den mindre eller skicka den till redaktionen på annat sätt.';
+  if (fil.size === 0) return 'Filen är tom.';
+  return '';
+}
+
+async function laddaUppBildfil(fil) {
+  const arPdf = /\.pdf$/i.test(fil.name);
+  const fd = new FormData();
+  fd.append('file', fil);
+  fd.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  fd.append('folder', 'israelnytt-formular');
+  const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${arPdf ? 'raw' : 'image'}/upload`, { method: 'POST', body: fd });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.secure_url) throw new Error((data && data.error && data.error.message) || ('HTTP ' + r.status));
+  return { url: data.secure_url, typ: arPdf ? 'pdf' : 'bild' };
+}
+
+// Laddar upp de bifogade filerna (en i taget) och returnerar listan till mejlet. Redan
+// uppladdade filer återanvänds om man behöver försöka skicka igen.
+async function laddaUppBilder(knapp) {
+  const poster = [...document.querySelectorAll('[data-bild]')]
+    .map(el => ({ el, fil: el.querySelector('.b-fil').files[0] }))
+    .filter(p => p.fil);
+  for (const p of poster) {
+    const fel = kontrolleraBildfil(p.fil);
+    if (fel) throw new Error(p.fil.name + ': ' + fel);
+  }
+  const ut = [];
+  for (let i = 0; i < poster.length; i++) {
+    const { el, fil } = poster[i];
+    const nyckel = fil.name + '|' + fil.size + '|' + fil.lastModified;
+    if (el.dataset.nyckel !== nyckel || !el.dataset.url) {
+      knapp.textContent = `Laddar upp bild ${i + 1} av ${poster.length}…`;
+      let svar;
+      try { svar = await laddaUppBildfil(fil); }
+      catch (e) { throw new Error(fil.name + ' kunde inte laddas upp (' + e.message + ').'); }
+      el.dataset.url = svar.url; el.dataset.typ = svar.typ; el.dataset.nyckel = nyckel;
+    }
+    const plats = el.querySelector('.b-plats');
+    ut.push({
+      url: el.dataset.url,
+      typ: el.dataset.typ,
+      filnamn: fil.name,
+      alt: el.querySelector('.b-alt').value.trim(),
+      lank: el.querySelector('.b-lank').value.trim(),
+      placering: plats.value || 'efter_artiklarna'
+    });
+  }
+  return ut;
+}
+
 // Starta med två artiklar och ett videofält
 laggTillArtikel(); laggTillArtikel();
 laggTillVideo();
@@ -421,7 +574,27 @@ async function skicka() {
     if (!fortsatt) return;
   }
 
+  for (const el of document.querySelectorAll('[data-bild]')) {
+    const lank = el.querySelector('.b-lank').value.trim();
+    if (el.querySelector('.b-fil').files[0] && lank && !/^(https?:\/\/|mailto:)\S+$/i.test(lank)) {
+      felBox.textContent = 'Länken till en bild måste börja med https:// (t.ex. https://www.smda.se/aktuellt).';
+      felBox.style.display = 'block';
+      return;
+    }
+  }
+
   knapp.disabled = true;
+  knapp.textContent = 'Skickar…';
+
+  try {
+    payload.bilder = await laddaUppBilder(knapp);
+  } catch (e) {
+    felBox.textContent = '⚠ ' + e.message + ' Inget har skickats – försök igen, eller ta bort bilden och skicka utan den.';
+    felBox.style.display = 'block';
+    knapp.disabled = false;
+    knapp.textContent = '↺ Försök igen';
+    return;
+  }
   knapp.textContent = 'Skickar…';
 
   // Base64url-koda payloaden så mejlets radbrytning/teckenkodning (quoted-printable) inte
@@ -442,7 +615,7 @@ async function skicka() {
       try {
         await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_CONFIRM_TEMPLATE_ID, {
           subject:   'Israelnytt – nytt innehåll inskickat',
-          body:      `${document.getElementById('redaktor').value.trim() || 'En redaktör'} har skickat in innehåll till nästa Israelnytt: ${payload.articles.length} artiklar, ${payload.videos.length} videoklipp.`,
+          body:      `${document.getElementById('redaktor').value.trim() || 'En redaktör'} har skickat in innehåll till nästa Israelnytt: ${payload.articles.length} artiklar, ${payload.videos.length} videoklipp, ${payload.bilder.length} bilder/annonser.`,
           from_name: document.getElementById('redaktor').value.trim() || 'Redaktör',
           to_email:  'nyhetsbrev@sverigeisrael.se'
         });
