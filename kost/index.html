@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>VSI Kongress 2026 – Kostpreferenser</title>
+<title>VSI Kongress – Kostpreferenser</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7fb; color: #1a1a2e; min-height: 100vh; }
@@ -57,8 +57,8 @@ textarea:focus { outline: none; border-color: #5599dd; }
 <body>
 
 <header>
-  <h1>VSI Kongress 2026 – Kostpreferenser</h1>
-  <p>25–26 april · Aronsborg konferenshotell, Bålsta</p>
+  <h1 id="kongress-rubrik">VSI Kongress – Kostpreferenser</h1>
+  <p id="kongress-info" hidden></p>
 </header>
 
 <div class="kort" id="formular">
@@ -66,7 +66,7 @@ textarea:focus { outline: none; border-color: #5599dd; }
   <div class="roll-rad" id="vis-roll"></div>
 
   <div class="info-box">
-    Kryssa i de alternativ som stämmer in på dig så kan Aronsborg förbereda rätt mat.
+    Kryssa i de alternativ som stämmer in på dig så kan köket förbereda rätt mat.
     Har du inget ytterligare önskemål kan du lämna allt okryssat och skicka ändå – det
     räcker att vi registrerar ditt svar.
   </div>
@@ -124,7 +124,7 @@ textarea:focus { outline: none; border-color: #5599dd; }
 <div class="tack-ruta" id="tack">
   <h2>&#10003; Tack!</h2>
   <p>Dina kostpreferenser är registrerade.<br>
-     Vi ser till att Aronsborg förbereder rätt mat för dig.</p>
+     Vi ser till att köket förbereder rätt mat för dig.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
@@ -137,6 +137,23 @@ const namn   = p.get('n') || '';
 const email  = p.get('e') || '';
 const roll   = p.get('r') || '';
 const notering = p.get('k') || '';
+
+// Kongressens år samt datum och plats kommer från den personliga länken (ka, kg). Sidan är
+// publik och innehåller därför varken datum eller plats; värdena visas som ren text.
+{
+  const kongressAr = /^\d{4}$/.test(p.get('ka') || '') ? p.get('ka') : '';
+  const kongressInfo = (p.get('kg') || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 160);
+  if (kongressAr) {
+    const rubrik = `VSI Kongress ${kongressAr} – Kostpreferenser`;
+    document.getElementById('kongress-rubrik').textContent = rubrik;
+    document.title = rubrik;
+  }
+  if (kongressInfo) {
+    const info = document.getElementById('kongress-info');
+    info.textContent = kongressInfo;
+    info.hidden = false;
+  }
+}
 
 document.getElementById('vis-namn').textContent = namn || 'Okänd deltagare';
 if (roll) document.getElementById('vis-roll').textContent = roll;

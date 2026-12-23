@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VSI Kongress 2026 – Bekräftelse</title>
+<title>VSI Kongress – Bekräftelse</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f7fb; color: #1a1a2e; min-height: 100vh; }
@@ -58,8 +58,8 @@ textarea:focus { outline: none; border-color: #5599dd; }
 <body>
 
 <header>
-  <h1>VSI Kongress 2026 – Bekräftelse</h1>
-  <p>25–26 april · Aronsborg konferenshotell, Bålsta</p>
+  <h1 id="kongress-rubrik">VSI Kongress – Bekräftelse</h1>
+  <p id="kongress-info" hidden></p>
 </header>
 
 <div class="kort" id="formular">
@@ -185,6 +185,23 @@ const belopp   = p.get('bel') || '';
 const betald   = p.get('bet') || '';
 const faktnr   = p.get('fakt') || '';
 
+// Kongressens år samt datum och plats kommer från den personliga länken (ka, kg). Sidan är
+// publik och innehåller därför varken datum eller plats; värdena visas som ren text.
+{
+  const kongressAr = /^\d{4}$/.test(p.get('ka') || '') ? p.get('ka') : '';
+  const kongressInfo = (p.get('kg') || '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, 160);
+  if (kongressAr) {
+    const rubrik = `VSI Kongress ${kongressAr} – Bekräftelse`;
+    document.getElementById('kongress-rubrik').textContent = rubrik;
+    document.title = rubrik;
+  }
+  if (kongressInfo) {
+    const info = document.getElementById('kongress-info');
+    info.textContent = kongressInfo;
+    info.hidden = false;
+  }
+}
+
 const BEST_NAMN = {
   kongresspaket_1: 'Kongresspaket (1 person)',
   kongresspaket_2: 'Kongresspaket (2 personer)',
@@ -307,7 +324,7 @@ function skicka() {
     const tack = document.getElementById('tack');
     tack.style.display = 'block';
     document.getElementById('tack-text').textContent = svar === 'ja'
-      ? 'Din bokning är bekräftad. Vi ses på Aronsborg!'
+      ? 'Din bokning är bekräftad. Vi ses på kongressen!'
       : 'Tack – vi återkommer med en korrigering.';
   }).catch(err => {
     btn.disabled = false; btn.textContent = 'Skicka bekräftelse';
