@@ -42,6 +42,8 @@ window.VsiSecure = (() => {
     // Öppen intresseanmälan till kongressen – ingen personlig länk behövs.
     async intresseInfo() {
       const response = await fetch(endpoint + 'intresse-info', { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+      // Hemsidan har inte formulärtillägget 1.3.0 ännu: visas som stängd i stället för WordPress engelska felmeddelande.
+      if (response.status === 404) return { oppen: false };
       const value = await response.json();
       if (!response.ok) throw new Error(value.message || 'Intresseanmälan kunde inte hämtas.');
       return value;
