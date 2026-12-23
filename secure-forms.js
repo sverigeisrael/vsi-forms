@@ -3,6 +3,7 @@ window.VsiSecure = (() => {
   const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
   const endpoint = 'https://sverigeisrael.se/wp-json/vsi/v1/forms/';
   let submissionId = null;
+  const newSubmissionId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
   let state = Object.freeze({ status: 'idle' });
   const setState = next => { state = Object.freeze(next); window.dispatchEvent(new Event('vsi-form-status')); };
   const post = async (route, data) => {
@@ -33,8 +34,21 @@ window.VsiSecure = (() => {
       }
     },
     async submit(data) {
-      if (!submissionId) submissionId = [...crypto.getRandomValues(new Uint8Array(16))].map(value => value.toString(16).padStart(2, '0')).join('');
+      if (!submissionId) submissionId = newSubmissionId();
       const result = await post('submit', { token, submission_id: submissionId, data });
+      submissionId = null;
+      return result;
+    },
+    // Öppen intresseanmälan till kongressen – ingen personlig länk behövs.
+    async intresseInfo() {
+      const response = await fetch(endpoint + 'intresse-info', { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.message || 'Intresseanmälan kunde inte hämtas.');
+      return value;
+    },
+    async intresse(data) {
+      if (!submissionId) submissionId = newSubmissionId();
+      const result = await post('intresse', { submission_id: submissionId, data });
       submissionId = null;
       return result;
     },

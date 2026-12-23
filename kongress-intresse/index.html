@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>VSI Kongress – intresseanmälan</title>
+<style>
+body{font:17px/1.6 system-ui;background:#edf3f9;color:#16334e;margin:0;padding:24px}
+main{max-width:680px;margin:auto}
+header,fieldset,.notice{background:white;border:1px solid #d2deea;border-radius:14px;padding:24px;margin:0 0 18px;min-width:0}
+h1{margin:0;font-size:30px;line-height:1.25}
+legend{font-weight:bold;padding:0 8px}
+label{display:block;margin:12px 0}
+input,select,textarea,button{box-sizing:border-box;font:inherit;padding:10px;border:1px solid #adbed0;border-radius:6px;width:100%;max-width:100%}
+input[type=checkbox]{width:auto;margin-right:8px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.check{display:flex;align-items:flex-start;gap:4px}
+.check input{margin-top:6px}
+button{background:#164f84;color:white;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+small,.hint{color:#4f6478}
+.notice:empty{display:none}
+.notice.error{border-color:#b42318;color:#7a1a12;background:#fff4f2}
+[aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
+.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+@media(max-width:600px){body{padding:12px}header,fieldset,.notice{padding:16px}.cols{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
+<link rel="stylesheet" href="../assets/form-guide.css">
+<script src="../assets/form-guide-content.js" defer></script>
+<script src="../assets/form-guide.js" data-form-guide="kongress-intresse" defer></script>
+</head>
+<body><main>
+<header>
+<h1 id="title">VSI Kongress – intresseanmälan</h1>
+<p id="info">Hämtar information …</p>
+<small>Lämna din intresseanmälan här. När den har godkänts får du en personlig länk till själva anmälningsformuläret via e-post.</small>
+</header>
+<p class="notice" id="status" role="status" aria-live="polite"></p>
+<form id="form" hidden novalidate>
+<fieldset><legend>Dina uppgifter</legend>
+<div class="cols">
+<label>Förnamn <input name="fornamn" required maxlength="100" autocomplete="given-name"></label>
+<label>Efternamn <input name="efternamn" required maxlength="100" autocomplete="family-name"></label>
+</div>
+<label>E-post <input type="email" name="epost" required maxlength="254" autocomplete="email"></label>
+<div class="cols">
+<label>Telefon (frivilligt) <input type="tel" name="telefon" maxlength="30" autocomplete="tel"></label>
+<label>Medlems-ID, om känt <input name="medlems_id" maxlength="12" inputmode="numeric" pattern="[0-9]*"></label>
+</div>
+<label id="forening-rad">Lokalförening
+<select name="forening" id="forening"><option value="">Ingen eller vet inte</option></select></label>
+</fieldset>
+<fieldset><legend>Deltagande</legend>
+<label>Jag vill delta som
+<select name="onskad_roll" required>
+<option value="deltagare">Övrig deltagare</option>
+<option value="ombud">Kongressombud</option>
+<option value="kongressersättare">Kongressersättare</option>
+<option value="styrelse">Förbundsstyrelsen</option>
+<option value="revisor">Förbundets revisor</option>
+<option value="valberedning">Förbundets valberedning</option>
+<option value="medverkande">Medverkande, till exempel talare</option>
+</select></label>
+<label>Hur många personer gäller det, inklusive dig? <input type="number" name="antal" min="1" max="14" value="1" inputmode="numeric"></label>
+<label>Meddelande (frivilligt) <textarea name="meddelande" maxlength="1500" rows="3"></textarea></label>
+<div class="trap" aria-hidden="true"><label>Lämna tomt <input name="webbplats" tabindex="-1" autocomplete="off"></label></div>
+</fieldset>
+<fieldset><legend>Personuppgifter</legend>
+<label class="check"><input type="checkbox" name="samtycke" required> <span>Jag godkänner att uppgifterna används för att hantera min kongressanmälan. De tas bort från hemsidan när förbundets administration har tagit emot dem.</span></label>
+</fieldset>
+<button id="submit">Skicka intresseanmälan</button>
+</form>
+</main>
+<script src="../secure-forms.js"></script>
+<script>
+(async()=>{
+ const form=document.getElementById('form'),status=document.getElementById('status');
+ const say=(text,error=false)=>{status.textContent=text;status.classList.toggle('error',error);};
+ const info=await VsiSecure.intresseInfo();
+ if(info.rubrik)document.getElementById('title').textContent=info.rubrik;
+ const details=[info.info,info.sista_dag?`Sista dag för intresseanmälan: ${info.sista_dag}`:''].filter(Boolean).join(' · ');
+ document.getElementById('info').textContent=details;document.getElementById('info').hidden=!details;
+ if(!info.oppen){say('Intresseanmälan är stängd just nu. Kontakta förbundet om du har frågor.');return;}
+ const associations=Array.isArray(info.foreningar)?info.foreningar:[];
+ const select=document.getElementById('forening');
+ for(const name of associations)select.append(new Option(name,name));
+ document.getElementById('forening-rad').hidden=!associations.length;
+ form.hidden=false;
+ const invalid=(control,text)=>{control.setAttribute('aria-invalid','true');control.focus();say(text,true);return false;};
+ const validate=()=>{
+  for(const control of form.querySelectorAll('[aria-invalid]'))control.removeAttribute('aria-invalid');
+  const e=form.elements;
+  if(!e.fornamn.value.trim())return invalid(e.fornamn,'Ange ditt förnamn.');
+  if(!e.efternamn.value.trim())return invalid(e.efternamn,'Ange ditt efternamn.');
+  if(!e.epost.value.trim()||!e.epost.checkValidity())return invalid(e.epost,'Ange en giltig e-postadress.');
+  if(e.telefon.value.trim()&&!/^[0-9 +()-]{5,30}$/.test(e.telefon.value.trim()))return invalid(e.telefon,'Kontrollera telefonnumret.');
+  if(e.medlems_id.value.trim()&&!/^[0-9]{1,12}$/.test(e.medlems_id.value.trim()))return invalid(e.medlems_id,'Medlems-ID ska bestå av siffror.');
+  const count=Number(e.antal.value);
+  if(!Number.isInteger(count)||count<1||count>14)return invalid(e.antal,'Antal personer ska vara 1–14.');
+  if(!e.samtycke.checked)return invalid(e.samtycke,'Du behöver godkänna att uppgifterna används för kongressanmälan.');
+  return true;
+ };
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!validate())return;
+  const button=document.getElementById('submit');button.disabled=true;
+  try{
+   const e=form.elements;
+   await VsiSecure.intresse({fornamn:e.fornamn.value.trim(),efternamn:e.efternamn.value.trim(),epost:e.epost.value.trim(),telefon:e.telefon.value.trim(),
+    medlems_id:e.medlems_id.value.trim(),forening:e.forening.value,onskad_roll:e.onskad_roll.value,antal:Number(e.antal.value),
+    meddelande:e.meddelande.value,samtycke:e.samtycke.checked,webbplats:e.webbplats.value});
+   form.hidden=true;
+   say('Tack! Vi har tagit emot din intresseanmälan. Om den godkänns får du en personlig länk till anmälningsformuläret via e-post.');
+  }catch(error){say(error.message,true);button.disabled=false;}
+ });
+})().catch(error=>{const status=document.getElementById('status');status.textContent=error.message||'Intresseanmälan kunde inte hämtas.';status.classList.add('error');});
+</script>
+</body>
+</html>

@@ -57,19 +57,33 @@ window.VsiFormGuides = Object.freeze({
     faq: [['Kan jag skicka ett foto i stället för en PDF?', 'Det här dokumentformuläret tar emot PDF. Spara handlingen som PDF eller kontakta administrationen om du behöver hjälp.'], ['Vad är skillnaden mellan ombudsbekräftelse och kongressanmälan?', 'Ombudsbekräftelsen visar vilka föreningen har utsett. Deltagaren anmäler sedan sitt deltagande och sina praktiska val separat.'], ['Är handlingen godkänd när jag skickat in?', 'Nej. Inskickat underlag behöver granskas. Följ besked från administrationen om komplettering behövs.']]
   },
   kongress: {
-    title: 'Anmäl ditt deltagande till kongressen',
-    intro: 'Samma formulär används för alla deltagarroller. Kontrollera dina uppgifter, välj deltagande och praktiska alternativ och skicka sedan in anmälan.',
+    title: 'Anmäl deltagande till kongressen',
+    intro: 'Samma formulär används för alla deltagarroller. Du kan anmäla upp till 14 personer i samma anmälan, till exempel en medföljande eller föreningens ombud. Kostnaden räknas ut per person och för hela anmälan.',
     after: 'Roll, eventuell subvention och betalning kontrolleras separat. Ett rollval ger inte automatiskt mandat och ett betalningsval betyder inte att betalningen är mottagen.',
-    short: ['Kontrollera personuppgifter och välj roll.', 'Välj deltagande, måltider och eventuellt boende.', 'Fyll i behov och betalningssätt, kontrollera och skicka in.'],
+    short: ['Kontrollera dina uppgifter och välj roll och deltagande.', 'Välj hur din kostnad ska betalas.', 'Lägg till fler personer vid behov, kontrollera sammanställningen och skicka.'],
     steps: [
-      ['Kontrollera uppgifter och roll', 'Se efter att namn och e-post är rätt. Välj den roll du anmäler dig som. Ombudsmandatet behöver vara beslutat och bekräftat separat av föreningen.', '[name="fornamn"]'],
-      ['Välj deltagande, logi och måltider', 'Välj de alternativ du behöver och kontrollera den visade summan. Alternativ som ingår i ett paket ska inte debiteras en gång till. Uppgifterna i din inbjudan och formuläret gäller.', '#options'],
-      ['Ange medföljande vid behov', 'Om du tar med någon: markera det och fyll i personens uppgifter. Kontrollera att dina val avser rätt antal personer.', '[name="har_medfoljande"]'],
-      ['Beskriv resa och särskilda behov', 'Ange relevanta reseuppgifter, kostönskemål och tillgänglighetsbehov. Lämna övriga fält tomma om de inte behövs.', '[name="specialkost"]'],
-      ['Välj betalningssätt', 'Välj det betalningssätt som ska användas. Anmälan blir inte automatiskt betald för att du väljer Swish, faktura eller saldo.', '[name="betalningssatt"]'],
-      ['Kontrollera och skicka', 'Kontrollera val och summa. Skicka anmälan och invänta bekräftelsen på sidan.', '#submit']
+      ['Kontrollera uppgifter och roll', 'Namn och e-post kommer från din personliga länk. Välj den roll du anmäler dig som. Ombudsmandatet behöver vara beslutat och bekräftat separat av föreningen.', '[name="fornamn"]'],
+      ['Välj deltagande, logi och måltider', 'Välj de alternativ du behöver. Alternativ som ingår i ett kongresspaket kan inte väljas en gång till. Ska någon följa med dig och dela dina val, välj tvåpersonsalternativen.', '#options'],
+      ['Beskriv resa och särskilda behov', 'Ange relevanta reseuppgifter, kostönskemål och tillgänglighetsbehov. Lämna fälten tomma om de inte behövs.', '[name="specialkost"]'],
+      ['Välj hur det ska betalas', 'Har du en kostnad väljer du om den faktureras enskilt eller samfaktureras med en annan person i anmälan. Den som betalar väljer betalningssätt: privat via Swish, faktura till föreningen eller föreningens saldo.', '#betalning-1'],
+      ['Lägg till fler personer', 'Välj + Lägg till person för varje person du vill anmäla, högst 14 personer. En medföljande delar en annan persons tvåpersonsval och kostar inget extra. Föreningens ombud väljs ur listan om en sådan visas – andra personer anmäls som övriga deltagare.', '#add-person'],
+      ['Kontrollera sammanställningen', 'Sammanställningen visar kostnaden för varje person, vem som betalar och summan för hela anmälan.', '#summary'],
+      ['Skicka anmälan', 'Skicka anmälan och invänta bekräftelsen på sidan. Är något fel markeras fältet och du får veta vad som behöver rättas.', '#submit']
     ],
-    faq: [['Blir jag ombud när jag väljer Ombud?', 'Nej. Rollen jämförs med föreningens godkända ombudsunderlag.'], ['Har jag betalat när jag skickat anmälan?', 'Nej. Betalning hanteras och kontrolleras separat.'], ['Varför fungerar inte min gamla länk?', 'Be administrationen om en aktuell personlig länk om den gamla inte fungerar eller har gått ut.']]
+    faq: [['Blir jag ombud när jag väljer Ombud?', 'Nej. Rollen jämförs med föreningens godkända ombudsunderlag.'], ['Hur anmäler jag min respektive?', 'Välj tvåpersonsalternativ för dig själv, lägg till en person och välj Medföljande. Personen ingår då i dina val.'], ['Vad betyder samfaktura?', 'Personens kostnad läggs på en annan persons betalningsunderlag i samma anmälan, så att det blir en betalning för flera personer.'], ['Har jag betalat när jag skickat anmälan?', 'Nej. Betalning hanteras och kontrolleras separat.'], ['Varför fungerar inte min gamla länk?', 'Be administrationen om en aktuell personlig länk om den gamla inte fungerar eller har gått ut.']]
+  },
+  'kongress-intresse': {
+    title: 'Intresseanmälan till kongressen',
+    intro: 'Här anmäler du intresse för att delta i kongressen. Det är inte själva anmälan – när intresseanmälan har godkänts får du en personlig länk till anmälningsformuläret via e-post.',
+    after: 'Intresseanmälan behandlas av förbundets administration. Du får besked via e-post.',
+    short: ['Fyll i namn och e-post.', 'Välj hur du vill delta och hur många ni är.', 'Godkänn hanteringen av uppgifterna och skicka.'],
+    steps: [
+      ['Fyll i dina uppgifter', 'Ange namn och en e-postadress som du läser – länken till anmälningsformuläret skickas dit. Telefon och medlems-ID är frivilliga.', '[name="fornamn"]'],
+      ['Välj hur du vill delta', 'Välj den roll du vill delta som. Roller som ombud eller styrelseuppdrag kontrolleras av administrationen.', '[name="onskad_roll"]'],
+      ['Ange antal personer', 'Ange hur många personer anmälan gäller, inklusive dig. Alla personer anmäls sedan i samma anmälningsformulär.', '[name="antal"]'],
+      ['Godkänn och skicka', 'Godkänn att uppgifterna används för kongressanmälan och skicka. Invänta bekräftelsen på sidan.', '#submit']
+    ],
+    faq: [['Är jag anmäld nu?', 'Nej. Det här är en intresseanmälan. När den godkänns får du en personlig länk för själva anmälan.'], ['Hur länge sparas uppgifterna på hemsidan?', 'De tas bort från hemsidan när förbundets administration har tagit emot dem.']]
   },
   kalender: {
     title: 'Lämna ett evenemang till kalendern',

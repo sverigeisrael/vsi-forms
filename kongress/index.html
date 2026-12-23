@@ -1,34 +1,320 @@
-<!doctype html><html lang="sv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Kongressanmälan</title>
-<style>body{font:17px/1.6 system-ui;background:#edf3f9;color:#16334e;margin:0;padding:24px}main{max-width:760px;margin:auto}header,fieldset,.notice{background:white;border:1px solid #d2deea;border-radius:14px;padding:24px;margin:0 0 18px}h1{margin:0;font-size:32px}legend{font-weight:bold;padding:0 8px}label{display:block;margin:12px 0}input,select,textarea,button{box-sizing:border-box;font:inherit;padding:10px;border:1px solid #adbed0;border-radius:6px;width:100%}input[type=checkbox]{width:auto;margin-right:8px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}button{background:#164f84;color:white;cursor:pointer;font-weight:bold}small{color:#536b80}@media(max-width:600px){.cols{grid-template-columns:1fr}}</style>
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Kongressanmälan</title>
+<style>
+body{font:17px/1.6 system-ui;background:#edf3f9;color:#16334e;margin:0;padding:24px}
+main{max-width:760px;margin:auto}
+header,fieldset,.notice{background:white;border:1px solid #d2deea;border-radius:14px;padding:24px;margin:0 0 18px;min-width:0}
+h1{margin:0;font-size:30px;line-height:1.25}
+legend{font-weight:bold;padding:0 8px}
+label{display:block;margin:12px 0}
+input,select,textarea,button{box-sizing:border-box;font:inherit;padding:10px;border:1px solid #adbed0;border-radius:6px;width:100%;max-width:100%}
+input[type=checkbox]{width:auto;margin-right:8px}
+input[readonly]{background:#f1f5f9;color:#33475b}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+button{background:#164f84;color:white;cursor:pointer;font-weight:bold}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+button.secondary{background:white;color:#164f84;border:2px solid #164f84}
+button.remove{width:auto;background:white;color:#9b1c1c;border:1px solid #c98a8a;padding:6px 12px;font-size:15px;float:right}
+button:disabled{opacity:.55;cursor:not-allowed}
+small,.hint{color:#4f6478}
+.opt{margin:6px 0}
+.person-sum{margin:14px 0 0;padding:10px 12px;background:#f3f7fb;border-radius:8px}
+.billing{border-top:1px solid #d2deea;margin-top:16px;padding-top:4px}
+.subhead{font-weight:bold;margin:14px 0 0}
+[aria-invalid=true]{border-color:#b42318;box-shadow:0 0 0 1px #b42318}
+#summary ul{list-style:none;padding:0;margin:0}
+#summary li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 0;border-bottom:1px solid #e3ebf3}
+#summary li span:last-child{font-weight:bold}
+.notice:empty{display:none}
+.notice.error{border-color:#b42318;color:#7a1a12;background:#fff4f2}
+@media(max-width:600px){body{padding:12px}header,fieldset,.notice{padding:16px}.cols{grid-template-columns:1fr}h1{font-size:24px}}
+</style>
 <link rel="stylesheet" href="../assets/form-guide.css">
 <script src="../assets/form-guide-content.js" defer></script>
 <script src="../assets/form-guide.js" data-form-guide="kongress" defer></script>
 </head>
-<body><main><header><h1 id="title">Kongressanmälan</h1><p id="event">Kontrollerar din länk…</p><small>Alla deltagare använder samma formulär. Ombudsmandat kontrolleras separat.</small></header><p class="notice" id="status" role="status"></p>
-<form id="form" hidden><fieldset><legend>Dina uppgifter och din roll</legend><div class="cols"><label>Förnamn<input name="fornamn" required maxlength="100"></label><label>Efternamn<input name="efternamn" required maxlength="100"></label></div><label>E-post<input type="email" name="epost" required maxlength="254"></label><label>Roll<select name="kategori" required><option value="">Välj roll</option><option value="ombud">Kongressombud</option><option value="kongressersättare">Kongressersättare</option><option value="styrelse">Förbundsstyrelseledamot</option><option value="fs_ersattare">Förbundsstyrelseersättare</option><option value="medverkande">Medverkande</option><option value="ovrig">Övrig deltagare</option></select></label><p id="mandate"><small>Rollvalet ger inte i sig rösträtt eller subvention. Föreningens utsedda ombud kontrolleras mot godkänd ombudsbekräftelse.</small></p></fieldset>
-<fieldset><legend>Deltagande, logi och måltider</legend><div id="options"></div><p>Summa enligt val: <strong id="total">0 kr</strong></p><small>Eventuell beslutad subvention hanteras efter kontroll av din roll.</small></fieldset>
-<fieldset><legend>Medföljande</legend><label><input type="checkbox" name="har_medfoljande">Jag tar med en medföljande</label><div class="cols"><label>Förnamn<input name="medfoljande_fornamn" maxlength="100"></label><label>Efternamn<input name="medfoljande_efternamn" maxlength="100"></label></div><label>Medlems-ID, om känt<input name="medfoljande_id" maxlength="50"></label><label>Specialkost för medföljande<input name="medfoljande_specialkost" maxlength="1000"></label><label>Tillgänglighetsbehov för medföljande<textarea name="medfoljande_anpassning" maxlength="2000"></textarea></label><small>Välj tvåpersonsalternativ ovan om det behövs. Medföljandes egen roll och mandat bekräftas separat.</small></fieldset>
-<fieldset><legend>Resa och särskilda behov</legend><div class="cols"><label>Färdsätt<select name="resa_typ"><option value="">Välj</option><option>Tåg</option><option>Buss</option><option>Bil</option><option>Flyg</option><option>Annat</option></select></label><label>Beräknad resekostnad (kr)<input type="number" name="resa_kr" min="0" max="100000" step="0.01"></label></div><label>Avreseort<input name="resa_ort" maxlength="200"></label><label>Specialkost eller allergi<textarea name="specialkost" maxlength="2000"></textarea></label><label>Tillgänglighetsbehov<textarea name="anpassning" maxlength="2000"></textarea></label><label>Övrigt<textarea name="notering" maxlength="3000"></textarea></label></fieldset>
-<fieldset><legend>Betalning</legend><label>Betalningssätt<select name="betalningssatt" required><option value="">Välj</option><option value="swish">Privat via Swish</option><option value="faktura">Fakturera föreningen</option><option value="saldo">Föreningens saldo, efter kontroll</option></select></label><small>Anmälan innebär inte att betalning redan har skett.</small></fieldset><button id="submit">Skicka anmälan</button></form></main><script src="../secure-forms.js"></script><script>
+<body><main>
+<header>
+<h1 id="title">Kongressanmälan</h1>
+<p id="event">Kontrollerar din länk …</p>
+<small>Alla deltagare använder samma formulär.<span id="grupp-intro"> Du kan anmäla upp till 14 personer i samma anmälan.</span> Ombudsmandat kontrolleras separat.</small>
+</header>
+<p class="notice" id="status" role="status" aria-live="polite"></p>
+<form id="form" hidden novalidate>
+<fieldset id="person-1"><legend>Person 1 – du själv</legend>
+<div class="cols">
+<label>Förnamn <input name="fornamn" required maxlength="100" autocomplete="given-name"></label>
+<label>Efternamn <input name="efternamn" required maxlength="100" autocomplete="family-name"></label>
+</div>
+<label>E-post <input type="email" name="epost" required maxlength="254" autocomplete="email"></label>
+<label>Roll
+<select name="kategori" required>
+<option value="">Välj roll</option>
+<option value="ombud">Kongressombud</option>
+<option value="kongressersättare">Kongressersättare</option>
+<option value="styrelse">Förbundsstyrelseledamot</option>
+<option value="fs_ersattare">Förbundsstyrelseersättare</option>
+<option value="revisor">Förbundets revisor</option>
+<option value="valberedning">Förbundets valberedning</option>
+<option value="medverkande">Medverkande</option>
+<option value="ovrig">Övrig deltagare</option>
+</select></label>
+<p id="mandate"><small>Rollvalet ger inte i sig rösträtt eller subvention. Föreningens utsedda ombud kontrolleras mot godkänd ombudsbekräftelse.</small></p>
+<p class="subhead" id="options-rubrik">Deltagande, logi och måltider</p>
+<div id="options" role="group" aria-labelledby="options-rubrik"></div>
+<div class="cols">
+<label>Färdsätt
+<select name="resa_typ"><option value="">Välj</option><option>Tåg</option><option>Buss</option><option>Bil</option><option>Flyg</option><option>Annat</option></select></label>
+<label>Beräknad resekostnad (kr) <input type="number" name="resa_kr" min="0" max="100000" step="0.01" inputmode="decimal"></label>
+</div>
+<label>Avreseort <input name="resa_ort" maxlength="200"></label>
+<label>Specialkost eller allergi <textarea name="specialkost" maxlength="2000" rows="2"></textarea></label>
+<label>Tillgänglighetsbehov <textarea name="anpassning" maxlength="2000" rows="2"></textarea></label>
+<div class="billing" id="betalning-1" role="group" aria-label="Betalning för person 1"></div>
+<p class="person-sum" aria-live="polite">Kostnad för person 1: <strong id="total">0 kr</strong></p>
+</fieldset>
+<div id="persons"></div>
+<p id="add-row"><button type="button" class="secondary" id="add-person">+ Lägg till person</button></p>
+<p class="hint" id="add-hint">Lägg till en medföljande, föreningens ombud eller andra deltagare. Högst 14 personer per anmälan.</p>
+<fieldset><legend>Övrigt</legend>
+<label>Meddelande till arrangören <textarea name="notering" maxlength="3000" rows="3"></textarea></label>
+</fieldset>
+<fieldset><legend>Sammanställning</legend>
+<div id="summary" tabindex="-1" aria-live="polite"></div>
+<p>Totalt för anmälan: <strong id="group-total">0 kr</strong></p>
+<small>Anmälan innebär inte att betalning redan har skett. Eventuell beslutad subvention hanteras efter kontroll av roll.</small>
+</fieldset>
+<button id="submit">Skicka anmälan</button>
+</form>
+</main>
+<script src="../secure-forms.js"></script>
+<script>
 (async()=>{
+ const MAX=14;
  const grant=await VsiSecure.load('kongress'),event=grant.event;
  if(!event?.ready)throw new Error('Anmälan har inte öppnats ännu.');
- document.getElementById('title').textContent=event.title;
+ // Äldre server (före 1.3.0) tar inte emot fler personer – då anmäls bara person 1.
+ const grupp=grant.kongress_grupp===true;
+ if(!grupp)for(const id of ['add-row','add-hint','grupp-intro'])document.getElementById(id).hidden=true;
+ const form=document.getElementById('form'),status=document.getElementById('status'),persons=document.getElementById('persons');
+ const kr=value=>Number(value||0).toLocaleString('sv-SE')+' kr';
+ const make=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children);return node;};
+ const say=(text,error=false)=>{status.textContent=text;status.classList.toggle('error',error);};
+ document.getElementById('title').textContent=event.title||'Kongressanmälan';
  document.getElementById('event').textContent=[event.date,grant.forening].filter(Boolean).join(' · ');
- const form=document.getElementById('form');form.hidden=false;document.getElementById('status').textContent='Kontrollera dina uppgifter och välj deltagande.';
- for(const name of ['fornamn','efternamn','epost'])form.elements[name].value=grant[name]||'';
+ form.hidden=false;say('Kontrollera dina uppgifter och välj deltagande.');
+ for(const name of ['fornamn','efternamn','epost']){form.elements[name].value=grant[name]||'';if(grant[name])form.elements[name].readOnly=true;}
  if(grant.verified_role)form.elements.kategori.value=grant.verified_role;
- const options=document.getElementById('options');
+ const delegates=Array.isArray(grant.ombud_lista)?grant.ombud_lista.filter(item=>item&&item.id):[];
  const included=new Set(['lor_fika_1','lor_fika_2','lor_lunch_1','lor_lunch_2','son_lunch_1','son_lunch_2','middag_1','middag_2','sem_2dag_1','sem_2dag_2','sem_1dag_1','sem_1dag_2']);
- const update=()=>{let sum=0;const pack=!!(form.elements.option_kongresspaket_1?.checked||form.elements.option_kongresspaket_2?.checked);for(const item of event.options){const input=form.elements['option_'+item.nyckel];if(pack&&included.has(item.nyckel)){input.checked=false;input.disabled=true;}else input.disabled=false;if(input.checked)sum+=Number(item.pris);}document.getElementById('total').textContent=sum.toLocaleString('sv-SE')+' kr';};
- for(const item of event.options){const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.name='option_'+item.nyckel;input.onchange=()=>{if(input.checked&&/_[12]$/.test(item.nyckel)){const other=form.elements['option_'+item.nyckel.slice(0,-1)+(item.nyckel.endsWith('1')?'2':'1')];if(other)other.checked=false;}update();};label.append(input,document.createTextNode(`${item.label} — ${Number(item.pris).toLocaleString('sv-SE')} kr`));options.append(label);}
- form.addEventListener('submit',async e=>{e.preventDefault();const button=document.getElementById('submit');button.disabled=true;
- try{const fields=Object.fromEntries(new FormData(form));const selected={};for(const item of event.options)selected[item.nyckel]=!!form.elements['option_'+item.nyckel]?.checked;
- const data={fornamn:fields.fornamn.trim(),efternamn:fields.efternamn.trim(),epost:fields.epost.trim(),kategori:fields.kategori,optioner:selected,
- specialkost:fields.specialkost,anpassning:fields.anpassning,notering:fields.notering,betalningssatt:fields.betalningssatt,
- resa:{typ:fields.resa_typ,ort:fields.resa_ort,belopp:Number(fields.resa_kr||0)},
- medfoljande:form.elements.har_medfoljande.checked?{fornamn:fields.medfoljande_fornamn,efternamn:fields.medfoljande_efternamn,id:fields.medfoljande_id,specialkost:fields.medfoljande_specialkost,anpassning:fields.medfoljande_anpassning}:null};
- await VsiSecure.submit(data);form.hidden=true;document.getElementById('status').textContent='Tack! Din anmälan är mottagen. Roll och eventuell subvention kontrolleras separat.';
- }catch(error){document.getElementById('status').textContent=error.message;button.disabled=false;}});
-})().catch(error=>{document.getElementById('status').textContent=error.message;});
-</script></body></html>
+ const methods=[['','Välj'],['swish','Privat via Swish'],['faktura','Fakturera föreningen'],['saldo','Föreningens saldo, efter kontroll']];
+
+ // Alternativ (deltagande, logi, måltider) – samma regler som servern: ett av _1/_2, paket ersätter måltider/seminarier.
+ const buildOptions=(container,prefix)=>{
+  for(const item of event.options||[]){
+   const input=make('input',{type:'checkbox',name:prefix+item.nyckel});input.dataset.key=item.nyckel;
+   input.addEventListener('change',()=>{
+    if(input.checked&&/_[12]$/.test(item.nyckel)){const other=container.querySelector(`[data-key="${item.nyckel.slice(0,-1)+(item.nyckel.endsWith('1')?'2':'1')}"]`);if(other)other.checked=false;}
+    refresh();
+   });
+   container.append(make('label',{className:'opt'},input,`${item.label} – ${kr(item.pris)}`));
+  }
+ };
+ const readOptions=container=>{
+  const selected={};
+  for(const item of event.options||[])selected[item.nyckel]=!!container.querySelector(`[data-key="${item.nyckel}"]`)?.checked;
+  const pack=selected.kongresspaket_1||selected.kongresspaket_2;let price=0,two=false;
+  for(const item of event.options||[]){
+   const input=container.querySelector(`[data-key="${item.nyckel}"]`);
+   if(pack&&included.has(item.nyckel)){input.checked=false;input.disabled=true;selected[item.nyckel]=false;}else input.disabled=false;
+   if(selected[item.nyckel]){price+=Number(item.pris);if(Number(item.antal||1)>=2||item.nyckel.endsWith('_2'))two=true;}
+  }
+  return {selected,price,two};
+ };
+
+ // Betalningsdel: faktureras enskilt eller samfaktureras med en annan person; betalningssätt för den som betalar.
+ const buildBilling=(box,prefix,isFirst)=>{
+  const how=make('select',{name:isFirst?'faktureras':prefix+'faktureras'});
+  how.append(new Option('Faktureras enskilt','enskilt'),new Option('Samfaktureras med en annan person i anmälan','samfaktura'));
+  const payer=make('select',{name:isFirst?'betalare':prefix+'betalare'});
+  const method=make('select',{name:isFirst?'betalningssatt':prefix+'betalningssatt'});
+  for(const [value,text] of methods)method.append(new Option(text,value));
+  const none=make('p',{className:'hint'},'Ingen kostnad – ingen faktura.');
+  const howLabel=make('label',{},'Fakturering ',how),payerLabel=make('label',{},'Vem betalar? ',payer),methodLabel=make('label',{},'Betalningssätt ',method);
+  box.append(howLabel,payerLabel,methodLabel,none);
+  for(const select of [how,payer,method])select.addEventListener('change',refresh);
+  return {how,payer,method,howLabel,payerLabel,methodLabel,none};
+ };
+
+ const first={uid:'p0',el:document.getElementById('person-1'),options:document.getElementById('options'),
+  billing:buildBilling(document.getElementById('betalning-1'),'',true),sum:document.getElementById('total')};
+ buildOptions(first.options,'option_');
+ const rows=[];let sequence=0;
+ const everyone=()=>[first,...rows];
+ const nameOf=person=>person===first?[form.elements.fornamn.value,form.elements.efternamn.value].join(' ').trim():[person.fields.fornamn.value,person.fields.efternamn.value].join(' ').trim();
+ const labelOf=(person,index)=>`Person ${index+1}${nameOf(person)?' – '+nameOf(person):''}`;
+ const fillSelect=(select,candidates,placeholder)=>{
+  const current=select.value;
+  select.replaceChildren(new Option(placeholder,''),...candidates.map(candidate=>new Option(candidate.label,candidate.uid)));
+  select.value=candidates.some(candidate=>candidate.uid===current)?current:'';
+ };
+
+ const addPerson=()=>{
+  if(!grupp)return;
+  if(everyone().length>=MAX)return;
+  const uid='p'+(++sequence),prefix=uid+'_';
+  const el=make('fieldset',{className:'person'});el.dataset.uid=uid;
+  const legend=make('legend');const remove=make('button',{type:'button',className:'remove'},'Ta bort');
+  const field=(name,props={})=>make('input',{name:prefix+name,...props});
+  const fields={fornamn:field('fornamn',{maxLength:100,autocomplete:'off'}),efternamn:field('efternamn',{maxLength:100,autocomplete:'off'}),
+   epost:field('epost',{type:'email',maxLength:254,autocomplete:'off'}),medlems_id:field('medlems_id',{maxLength:12,inputMode:'numeric',pattern:'[0-9]*'}),
+   specialkost:field('specialkost',{maxLength:1000}),anpassning:make('textarea',{name:prefix+'anpassning',maxLength:2000,rows:2})};
+  const kind=make('select',{name:prefix+'typ'});
+  kind.append(new Option('Egen anmälan med egna val','egen'),new Option('Medföljande – delar en annan persons tvåpersonsval','medfoljande'));
+  const host=make('select',{name:prefix+'delar_med'});
+  const hostLabel=make('label',{},'Följer med ',host);
+  const delegate=make('select',{name:prefix+'ombud'});
+  delegate.append(new Option('Ingen – övrig deltagare',''),...delegates.map(item=>new Option(`${[item.fornamn,item.efternamn].filter(Boolean).join(' ')} (${item.roll==='kongressersättare'?'kongressersättare':'ombud'})`,String(item.id))));
+  const delegateLabel=make('label',{},'Föreningens ombud ',delegate);delegateLabel.hidden=!delegates.length;
+  const options=make('div',{role:'group'});
+  const optionsHead=make('p',{className:'subhead'},'Deltagande, logi och måltider');
+  const billingBox=make('div',{className:'billing',role:'group'});
+  const sum=make('strong',{},'0 kr'),sumLine=make('p',{className:'person-sum'},make('span'),sum);
+  el.append(legend,remove,make('label',{},'Typ av anmälan ',kind),delegateLabel,
+   make('div',{className:'cols'},make('label',{},'Förnamn ',fields.fornamn),make('label',{},'Efternamn ',fields.efternamn)),
+   make('div',{className:'cols'},make('label',{},'E-post (krävs om personen betalar själv via Swish) ',fields.epost),make('label',{},'Medlems-ID, om känt ',fields.medlems_id)),
+   hostLabel,optionsHead,options,make('label',{},'Specialkost eller allergi ',fields.specialkost),make('label',{},'Tillgänglighetsbehov ',fields.anpassning),billingBox,sumLine);
+  const person={uid,el,legend,remove,fields,kind,host,hostLabel,delegate,options,optionsHead,sum,sumLine,billing:buildBilling(billingBox,prefix,false)};
+  buildOptions(options,prefix+'opt_');
+  delegate.addEventListener('change',()=>{
+   const chosen=delegates.find(item=>String(item.id)===delegate.value);
+   for(const name of ['fornamn','efternamn','medlems_id']){fields[name].readOnly=!!chosen;}
+   if(chosen){fields.fornamn.value=chosen.fornamn||'';fields.efternamn.value=chosen.efternamn||'';fields.medlems_id.value=String(chosen.id);}
+   else fields.medlems_id.value='';
+   refresh();
+  });
+  for(const control of [kind,host,fields.fornamn,fields.efternamn])control.addEventListener('change',refresh);
+  remove.addEventListener('click',()=>{rows.splice(rows.indexOf(person),1);el.remove();refresh();document.getElementById('add-person').focus();say('Personen togs bort ur anmälan.');});
+  rows.push(person);persons.append(el);refresh();fields.fornamn.focus();
+ };
+ document.getElementById('add-person').addEventListener('click',addPerson);
+ for(const name of ['kategori','fornamn','efternamn'])form.elements[name].addEventListener('change',refresh);
+
+ // Läser hela anmälan och räknar kostnad per person och vem som betalar vad.
+ function calculate(){
+  const people=everyone().map((person,index)=>{
+   const kind=person===first?'egen':person.kind.value;
+   const choice=kind==='egen'?readOptions(person.options):{selected:{},price:0,two:false};
+   return {person,index,kind,...choice,how:person.billing.how.value,payer:person.billing.payer.value,method:person.billing.method.value,host:person.host?.value||''};
+  });
+  const byUid=Object.fromEntries(people.map(item=>[item.person.uid,item]));
+  const toPay=Object.fromEntries(people.map(item=>[item.person.uid,0]));
+  for(const item of people){
+   if(item.kind!=='egen')continue;
+   if(item.how==='samfaktura'&&item.payer&&byUid[item.payer])toPay[item.payer]+=item.price;else if(item.how!=='samfaktura')toPay[item.person.uid]+=item.price;
+  }
+  return {people,byUid,toPay};
+ }
+ function refresh(){
+  const {people,byUid,toPay}=calculate();
+  let total=0;
+  for(const item of people){
+   const {person,index,kind}=item;total+=item.price;
+   if(person!==first){
+    person.legend.textContent=`Person ${index+1}`;person.remove.setAttribute('aria-label',`Ta bort person ${index+1}`);
+    person.options.setAttribute('aria-label',`Deltagande, logi och måltider för person ${index+1}`);person.billing.how.closest('.billing').setAttribute('aria-label',`Betalning för person ${index+1}`);
+    const companion=kind==='medfoljande';
+    person.options.hidden=person.optionsHead.hidden=companion;person.hostLabel.hidden=!companion;
+    fillSelect(person.host,people.filter(other=>other!==item&&other.kind==='egen').map(other=>({uid:other.person.uid,label:labelOf(other.person,other.index)})),'Välj person');
+    person.sumLine.firstChild.textContent=companion?`Person ${index+1} ingår i värdens tvåpersonsval: `:`Kostnad för person ${index+1}: `;
+    person.sum.textContent=companion?'0 kr':kr(item.price);
+   }else person.sum.textContent=kr(item.price);
+   const billing=person.billing,companion=kind==='medfoljande';
+   fillSelect(billing.payer,people.filter(other=>other!==item&&other.kind==='egen'&&other.how!=='samfaktura').map(other=>({uid:other.person.uid,label:labelOf(other.person,other.index)})),'Välj vem som betalar');
+   const shared=billing.how.value==='samfaktura';
+   billing.howLabel.hidden=companion||item.price<=0;
+   if(item.price<=0&&shared){billing.how.value='enskilt';}
+   billing.payerLabel.hidden=companion||item.price<=0||billing.how.value!=='samfaktura';
+   const pays=!companion&&billing.how.value!=='samfaktura'&&toPay[person.uid]>0;
+   billing.methodLabel.hidden=!pays;
+   billing.none.hidden=companion||item.price>0||toPay[person.uid]>0;
+   billing.none.textContent=companion?'':'Ingen kostnad – ingen faktura.';
+  }
+  document.getElementById('total').textContent=kr(people[0].price);
+  // Sammanställning
+  const list=make('ul');
+  for(const item of people){
+   const {person,index}=item;let text;
+   if(item.kind==='medfoljande'){const host=byUid[item.host];text=host?`ingår i person ${host.index+1}:s val`:'välj vem personen följer med';}
+   else if(item.price<=0&&toPay[person.uid]<=0)text='ingen kostnad';
+   else if(person.billing.how.value==='samfaktura'){const payer=byUid[person.billing.payer.value];text=`${kr(item.price)} – betalas av person ${payer?payer.index+1:'?'}`;}
+   else text=`${kr(toPay[person.uid])} att betala`+(toPay[person.uid]>item.price?` (varav ${kr(item.price)} egen kostnad)`:'');
+   list.append(make('li',{},make('span',{},labelOf(person,index)),make('span',{},text)));
+  }
+  document.getElementById('summary').replaceChildren(list);
+  document.getElementById('group-total').textContent=kr(total);
+  const button=document.getElementById('add-person');button.disabled=people.length>=MAX;
+  document.getElementById('add-hint').textContent=people.length>=MAX?'Anmälan har nått högsta antalet, 14 personer.':`Lägg till en medföljande, föreningens ombud eller andra deltagare. ${people.length} av högst ${MAX} personer.`;
+ }
+
+ const invalid=(control,text)=>{control.setAttribute('aria-invalid','true');control.focus();say(text,true);return false;};
+ function validate(){
+  for(const control of form.querySelectorAll('[aria-invalid]'))control.removeAttribute('aria-invalid');
+  if(!form.elements.kategori.value)return invalid(form.elements.kategori,'Välj din roll.');
+  const {people,byUid,toPay}=calculate();const hosts=new Set(),members=new Set(grant.id?[String(grant.id)]:[]);
+  for(const item of people){
+   const {person,index}=item,nr=index+1,billing=person.billing;
+   if(person!==first){
+    if(!person.fields.fornamn.value.trim())return invalid(person.fields.fornamn,`Ange förnamn för person ${nr}.`);
+    if(!person.fields.efternamn.value.trim())return invalid(person.fields.efternamn,`Ange efternamn för person ${nr}.`);
+    if(person.fields.epost.value.trim()&&!person.fields.epost.checkValidity())return invalid(person.fields.epost,`Kontrollera e-postadressen för person ${nr}.`);
+    const member=person.fields.medlems_id.value.trim();
+    if(member&&!/^[0-9]{1,12}$/.test(member))return invalid(person.fields.medlems_id,`Medlems-ID för person ${nr} ska bestå av siffror.`);
+    if(member&&members.has(member))return invalid(person.fields.medlems_id,`Person ${nr} finns redan med i anmälan.`);
+    if(member)members.add(member);
+    if(item.kind==='medfoljande'){
+     const host=byUid[item.host];
+     if(!host)return invalid(person.host,`Välj vem person ${nr} följer med.`);
+     if(!host.two)return invalid(person.host,`Person ${host.index+1} behöver välja ett tvåpersonsalternativ för att person ${nr} ska kunna följa med.`);
+     if(hosts.has(item.host))return invalid(person.host,`Person ${host.index+1} kan bara ha en medföljande.`);
+     hosts.add(item.host);continue;
+    }
+   }
+   if(item.price>0&&billing.how.value==='samfaktura'&&!byUid[billing.payer.value])return invalid(billing.payer,`Välj vem som betalar för person ${nr}.`);
+   if(billing.how.value!=='samfaktura'&&toPay[person.uid]>0){
+    if(!billing.method.value)return invalid(billing.method,`Välj betalningssätt för person ${nr}.`);
+    if(billing.method.value==='swish'&&person!==first&&!person.fields.epost.value.trim())return invalid(person.fields.epost,`Ange e-post för person ${nr}, som får betalningsunderlaget.`);
+   }
+  }
+  return true;
+ }
+
+ refresh();
+ form.addEventListener('submit',async event2=>{
+  event2.preventDefault();
+  if(!validate())return;
+  const button=document.getElementById('submit');button.disabled=true;
+  try{
+   const {people,byUid,toPay}=calculate();const indexOf=uid=>byUid[uid]?byUid[uid].index:null;
+   const billingOf=item=>{const billing=item.person.billing,shared=item.price>0&&billing.how.value==='samfaktura';
+    return {faktureras:shared?'samfaktura':'enskilt',betalare:shared?indexOf(billing.payer.value):null,betalningssatt:!shared&&toPay[item.person.uid]>0?billing.method.value:''};};
+   const fields=Object.fromEntries(new FormData(form));
+   const data={fornamn:fields.fornamn.trim(),efternamn:fields.efternamn.trim(),epost:fields.epost.trim(),kategori:fields.kategori,optioner:people[0].selected,
+    specialkost:fields.specialkost,anpassning:fields.anpassning,notering:fields.notering,
+    resa:{typ:fields.resa_typ,ort:fields.resa_ort,belopp:Number(fields.resa_kr||0)},...billingOf(people[0]),
+    deltagare:people.slice(1).map(item=>{const f=item.person.fields;return {typ:item.kind,fornamn:f.fornamn.value.trim(),efternamn:f.efternamn.value.trim(),
+     epost:f.epost.value.trim(),medlems_id:f.medlems_id.value.trim(),roll:item.person.delegate.value?'ombud':'ovrig',
+     delar_med:item.kind==='medfoljande'?indexOf(item.host):null,optioner:item.selected,specialkost:f.specialkost.value,anpassning:f.anpassning.value,...billingOf(item)};})};
+   await VsiSecure.submit(data);form.hidden=true;
+   say(people.length>1?`Tack! Anmälan för ${people.length} personer är mottagen. Roll, eventuell subvention och fakturor kontrolleras separat.`:'Tack! Din anmälan är mottagen. Roll och eventuell subvention kontrolleras separat.');
+  }catch(error){say(error.message,true);button.disabled=false;}
+ });
+})().catch(error=>{const status=document.getElementById('status');status.textContent=error.message;status.classList.add('error');});
+</script>
+</body>
+</html>
